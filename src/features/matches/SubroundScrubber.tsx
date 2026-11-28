@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 
 import type { Subround } from '@/api/superiorsix';
+import { ScrubberRow } from '@/platform/glass';
 
 import {
   formatKickoffLabel,
@@ -102,10 +103,7 @@ export function SubroundScrubber({
 
   return (
     <View style={[styles.wrap, style]}>
-      <View
-        style={[scrubberChrome.row, styles.rowTight]}
-        accessibilityRole="adjustable"
-      >
+      <ScrubberRow style={styles.rowTight}>
         <ScrubberSidePreview
           label={leftLabel}
           accessibilityLabel={
@@ -159,7 +157,7 @@ export function SubroundScrubber({
             }
           }}
         />
-      </View>
+      </ScrubberRow>
       {trailing}
     </View>
   );
