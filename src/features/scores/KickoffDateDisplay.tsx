@@ -9,11 +9,7 @@ import {
 
 import { colors } from '@/theme';
 
-import {
-  formatKickoffLabel,
-  formatScrubberDate,
-  utcDayKey,
-} from '@/features/matches/formatMatchDate';
+import { formatKickoffDateLabels } from '@/features/matches/formatMatchDate';
 import { scrubberChrome } from '@/features/matches/scrubberChrome';
 
 type Props = {
@@ -63,7 +59,7 @@ export function KickoffDateDisplay({ kickoffIso, live = false, style }: Props) {
   if (!kickoffIso) {
     return null;
   }
-  const label = `${formatScrubberDate(utcDayKey(kickoffIso))} ${formatKickoffLabel(kickoffIso)}`;
+  const label = formatKickoffDateLabels(kickoffIso).full;
   const color = live
     ? pulse.interpolate({
         inputRange: [0, 1],
