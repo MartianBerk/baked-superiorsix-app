@@ -147,7 +147,7 @@ export function AppHeader({
               <SuperiorSixLogo width={54} height={54} />
               {festive ? (
                 <View style={styles.santaHat} accessibilityLabel="Santa hat">
-                  <SantaHat width={40} />
+                  <SantaHat width={52} />
                 </View>
               ) : null}
             </View>
@@ -207,9 +207,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   barFestive: {
-    // Room for the hat tip above the 54px logo.
-    paddingTop: 18,
-    minHeight: 92,
+    // Room for the larger angled hat tip above the 54px logo.
+    paddingTop: 22,
+    minHeight: 98,
   },
   potBanner: {
     alignItems: 'center',
@@ -255,12 +255,10 @@ const styles = StyleSheet.create({
   },
   santaHat: {
     position: 'absolute',
-    // Brim sits across the top of the circle (worn, not a tilted overlay).
-    // Centered on the 54px logo (hat width 40 → left 7).
-    top: -18,
-    left: 7,
-    // Tiny lean only — keep it nearly upright.
-    transform: [{ rotate: '-4deg' }],
+    // Bigger hat, top-left on the logo — brim overlaps the circle edge.
+    top: -22,
+    left: -6,
+    transform: [{ rotate: '-18deg' }],
     zIndex: 2,
   },
   value: {
