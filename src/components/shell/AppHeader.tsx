@@ -3,8 +3,14 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth';
-import { isDecemberFestive, SantaHat } from '@/components/festive';
+import {
+  isDecemberFestive,
+  SANTA_HAT_ASPECT,
+  SANTA_HAT_VIEWBOX,
+  SantaHat,
+} from '@/components/festive';
 import { SuperiorSixLogo } from '@/components/icons/SuperiorSixLogo';
+
 import { useUserTabMode } from '@/features/auth/UserTabModeContext';
 import { useLeadersTabMode } from '@/features/leaders/LeadersTabModeContext';
 import { useScoresTabMode } from '@/features/scores/ScoresTabModeContext';
@@ -34,6 +40,29 @@ type Props = {
    */
   roundStatus?: RoundStatus;
 };
+
+/** Header logo mark size (matches `<SuperiorSixLogo width={54} />`). */
+const LOGO_PX = 54;
+/** Hat render width — a little larger than the logo. */
+const HAT_W = 52;
+const HAT_H = HAT_W * SANTA_HAT_ASPECT;
+/** Brim centre in hat local px (maps SVG viewBox brim). */
+const BRIM_X =
+  (SANTA_HAT_VIEWBOX.brimX / SANTA_HAT_VIEWBOX.w) * HAT_W;
+const BRIM_Y =
+  (SANTA_HAT_VIEWBOX.brimY / SANTA_HAT_VIEWBOX.h) * HAT_H;
+/**
+ * Seat brim midpoint on the circular logo edge at ~320° clockwise from
+ * 12 o’clock (clock ~10:40 / upper-left arc). Slightly inside the rim so
+ * the brim overlaps and reads as worn.
+ */
+const SEAT_DEG = 320;
+const SEAT_R = (LOGO_PX / 2) * 0.92;
+const SEAT_RAD = (SEAT_DEG * Math.PI) / 180;
+const SEAT_X = LOGO_PX / 2 + SEAT_R * Math.sin(SEAT_RAD);
+const SEAT_Y = LOGO_PX / 2 - SEAT_R * Math.cos(SEAT_RAD);
+/** Tip points radially outward from the seat (320° → −40° from upright). */
+const HAT_ROTATE_DEG = SEAT_DEG - 360;
 
 function isScoresPath(pathname: string): boolean {
   return pathname.includes('/scores');
@@ -147,7 +176,7 @@ export function AppHeader({
               <SuperiorSixLogo width={54} height={54} />
               {festive ? (
                 <View style={styles.santaHat} accessibilityLabel="Santa hat">
-                  <SantaHat width={52} />
+                  <SantaHat width={HAT_W} />
                 </View>
               ) : null}
             </View>
@@ -207,9 +236,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   barFestive: {
-    // Room for the larger angled hat tip above the 54px logo.
-    paddingTop: 22,
-    minHeight: 98,
+    // Room for the 320°-seated hat tip above the 54px logo.
+    paddingTop: 28,
+    minHeight: 104,
   },
   potBanner: {
     alignItems: 'center',
@@ -255,10 +284,13 @@ const styles = StyleSheet.create({
   },
   santaHat: {
     position: 'absolute',
-    // Brim midpoint ~320° on the circle (top-left; −40° from 12 o’clock).
-    top: -14,
-    left: -16,
-    transform: [{ rotate: '-40deg' }],
+    width: HAT_W,
+    height: HAT_H,
+    // Place brim centre on the 320° circumference seat, then rotate about it.
+    top: SEAT_Y - BRIM_Y,
+    left: SEAT_X - BRIM_X,
+    transformOrigin: `${BRIM_X}px ${BRIM_Y}px`,
+    transform: [{ rotate: `${HAT_ROTATE_DEG}deg` }],
     zIndex: 2,
   },
   value: {
