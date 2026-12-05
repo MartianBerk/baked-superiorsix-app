@@ -44,7 +44,7 @@ type Props = {
 /** Header logo mark size (matches `<SuperiorSixLogo width={54} />`). */
 const LOGO_PX = 54;
 /** Hat render width — a little larger than the logo. */
-const HAT_W = 54;
+const HAT_W = 56;
 const HAT_H = HAT_W * SANTA_HAT_ASPECT;
 /** Brim centre in hat local px (maps SVG viewBox brim). */
 const BRIM_X =
