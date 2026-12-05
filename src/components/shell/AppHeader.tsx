@@ -284,13 +284,21 @@ const styles = StyleSheet.create({
   },
   santaHat: {
     position: 'absolute',
+    top: 0,
+    left: 0,
     width: HAT_W,
     height: HAT_H,
-    // Place brim centre on the 320° circumference seat, then rotate about it.
-    top: SEAT_Y - BRIM_Y,
-    left: SEAT_X - BRIM_X,
-    transformOrigin: `${BRIM_X}px ${BRIM_Y}px`,
-    transform: [{ rotate: `${HAT_ROTATE_DEG}deg` }],
+    /**
+     * RN applies transforms right→left: move brim to origin, rotate so the tip
+     * points radially out at 320°, then translate brim onto the seat point.
+     */
+    transform: [
+      { translateX: SEAT_X },
+      { translateY: SEAT_Y },
+      { rotate: `${HAT_ROTATE_DEG}deg` },
+      { translateX: -BRIM_X },
+      { translateY: -BRIM_Y },
+    ],
     zIndex: 2,
   },
   value: {
