@@ -52,11 +52,11 @@ const BRIM_X =
 const BRIM_Y =
   (SANTA_HAT_VIEWBOX.brimY / SANTA_HAT_VIEWBOX.h) * HAT_H;
 /**
- * Seat brim midpoint on the circular logo edge at ~320° clockwise from
- * 12 o’clock (clock ~10:40 / upper-left arc). Slightly inside the rim so
- * the brim overlaps and reads as worn.
+ * Seat brim midpoint on the circular logo edge at ~325° clockwise from
+ * 12 o’clock (upper-left arc, slightly toward 12 from ~320°). Slightly
+ * inside the rim so the brim overlaps and reads as worn.
  */
-const SEAT_DEG = 320;
+const SEAT_DEG = 325;
 const SEAT_R = (LOGO_PX / 2) * 0.92;
 const SEAT_RAD = (SEAT_DEG * Math.PI) / 180;
 const SEAT_X = LOGO_PX / 2 + SEAT_R * Math.sin(SEAT_RAD);
