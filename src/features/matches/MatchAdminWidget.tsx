@@ -11,7 +11,6 @@ import {
 } from 'react-native';
 
 import {
-  addMatches,
   getCurrentRound,
   getCurrentSubround,
   isNoRoundInProgressError,
@@ -21,6 +20,7 @@ import {
   deleteSubround,
   openSubround,
   runAdminAutopick,
+  setMatches as submitMatchSlate,
   type AdminMatch,
   type LeagueInfo,
   type Subround,
@@ -36,11 +36,7 @@ import { DateScrubber } from './DateScrubber';
 import { SCRUBBER_ROW_TAIL_GAP } from './scrubberChrome';
 import { useFixturesTabMode } from './FixturesTabModeContext';
 import { KickoffGroup } from './KickoffGroup';
-import {
-  adminScrubberRange,
-  toLegacyDateParam,
-  utcDayKey,
-} from './formatMatchDate';
+import { adminScrubberRange, utcDayKey } from './formatMatchDate';
 import { aggregateSelectionDifficulty } from './matchDifficulty';
 import {
   addToLowestSlot,
@@ -616,7 +612,8 @@ export function MatchAdminWidget() {
     setSubmitting(true);
     setError(null);
     try {
-      const postponedPick = selectionsFromSlots(draftSlots).find((item) => {
+      const payload = selectionsFromSlots(draftSlots);
+      const postponedPick = payload.find((item) => {
         const match = byId.get(item.id);
         return match != null && isPostponedStatus(match.status);
       });
@@ -626,69 +623,34 @@ export function MatchAdminWidget() {
         return;
       }
 
-      const draftByDay = new Map<
-        string,
-        { id: number; game_number: number }[]
-      >();
-      for (const item of selectionsFromSlots(draftSlots)) {
-        const match = byId.get(item.id);
-        if (!match) {
-          continue;
+      // Atomic full-slate replace (SS-272): clears by subround membership so
+      // drop+add swaps stick across kickoff days; BE inherits predictions.
+      const updated = await submitMatchSlate(token, payload);
+      const updatedById = new Map(updated.map((row) => [row.id, row]));
+      const newSubroundId =
+        updated.find((row) => row.subround_id != null)?.subround_id ??
+        selectedSubroundId;
+      const nextMatches = matches.map((row) => {
+        const next = updatedById.get(row.id);
+        if (next) {
+          return next;
         }
-        const dayKey = utcDayKey(match.match_date);
-        const bucket = draftByDay.get(dayKey) ?? [];
-        bucket.push(item);
-        draftByDay.set(dayKey, bucket);
-      }
-
-      const savedByDay = new Map<string, number[]>();
-      for (const match of matches) {
-        if (
-          !match.use_match ||
-          match.subround_id !== selectedSubroundId
-        ) {
-          continue;
+        // Dropped from the open slate (leave other subrounds untouched).
+        const sameSlate =
+          row.subround_id === selectedSubroundId ||
+          (newSubroundId != null &&
+            !isPendingSubroundId(newSubroundId) &&
+            row.subround_id === newSubroundId);
+        if (row.use_match && sameSlate) {
+          return {
+            ...row,
+            use_match: false,
+            game_number: null,
+            subround_id: null,
+          };
         }
-        const dayKey = utcDayKey(match.match_date);
-        const bucket = savedByDay.get(dayKey) ?? [];
-        bucket.push(match.id);
-        savedByDay.set(dayKey, bucket);
-      }
-
-      const daysToWrite = new Set<string>([
-        ...draftByDay.keys(),
-        ...savedByDay.keys(),
-      ]);
-
-      let nextMatches = matches;
-      for (const dayKey of [...daysToWrite].sort()) {
-        const payload = draftByDay.get(dayKey) ?? [];
-        const updated = await addMatches(
-          token,
-          toLegacyDateParam(dayKey),
-          payload,
-        );
-        const updatedById = new Map(updated.map((row) => [row.id, row]));
-        nextMatches = nextMatches.map((row) => {
-          if (utcDayKey(row.match_date) !== dayKey) {
-            return row;
-          }
-          const next = updatedById.get(row.id);
-          if (next) {
-            return next;
-          }
-          // Cleared from this day's open slate.
-          if (row.subround_id === selectedSubroundId) {
-            return {
-              ...row,
-              use_match: false,
-              game_number: null,
-              subround_id: null,
-            };
-          }
-          return row;
-        });
-      }
+        return row;
+      });
       setMatches(nextMatches);
       const refreshed = await listAdminSubrounds(token);
       const roundId =
