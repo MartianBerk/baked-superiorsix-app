@@ -255,10 +255,10 @@ const styles = StyleSheet.create({
   },
   santaHat: {
     position: 'absolute',
-    // Bigger hat, top-left on the logo — brim overlaps the circle edge.
-    top: -22,
-    left: -6,
-    transform: [{ rotate: '-18deg' }],
+    // Brim midpoint ~320° on the circle (top-left; −40° from 12 o’clock).
+    top: -14,
+    left: -16,
+    transform: [{ rotate: '-40deg' }],
     zIndex: 2,
   },
   value: {
