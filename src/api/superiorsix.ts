@@ -1233,6 +1233,30 @@ export async function addMatches(
   return body.matches ?? [];
 }
 
+/**
+ * `POST /admin/setmatches` (SS-272) — replace the open subround slate in one
+ * shot (0–6). Prefer this for Admin Matches Submit so drop+add swaps persist
+ * across kickoff days and predictions inherit onto replacements.
+ */
+export async function setMatches(
+  token: string,
+  selections: { id: number; game_number: number }[],
+): Promise<AdminMatch[]> {
+  let response: Response;
+  try {
+    response = await apiFetch('game', '/admin/setmatches', {
+      method: 'POST',
+      token,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(selections),
+    });
+  } catch {
+    throw gameUnreachable();
+  }
+  const body = await readApiJson<{ matches: AdminMatch[] }>(response);
+  return body.matches ?? [];
+}
+
 /** `GET /admin/dropmatch?id=` — clear Super Six selection on a fixture. */
 export async function dropMatch(
   token: string,
