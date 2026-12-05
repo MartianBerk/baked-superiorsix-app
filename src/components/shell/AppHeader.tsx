@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth';
+import { isDecemberFestive, SantaHat } from '@/components/festive';
 import { SuperiorSixLogo } from '@/components/icons/SuperiorSixLogo';
 import { useUserTabMode } from '@/features/auth/UserTabModeContext';
 import { useLeadersTabMode } from '@/features/leaders/LeadersTabModeContext';
@@ -123,6 +124,7 @@ export function AppHeader({
   // Perfect → amber; picking split → primary white. No accentBright fill.
   const potBannerTone =
     perfectLine != null ? styles.potBannerTextPerfect : styles.potBannerTextSplit;
+  const festive = isDecemberFestive();
 
   return (
     <View
@@ -132,8 +134,8 @@ export function AppHeader({
       ]}
       accessibilityLabel={headerA11y || 'Superior Six'}
     >
-      <View style={styles.card}>
-        <View style={styles.bar}>
+      <View style={[styles.card, festive && styles.cardFestive]}>
+        <View style={[styles.bar, festive && styles.barFestive]}>
           <View style={styles.side}>
             {resolvedRound ? (
               <Text style={styles.value}>{resolvedRound}</Text>
@@ -141,7 +143,14 @@ export function AppHeader({
           </View>
 
           <View style={styles.logoWrap} pointerEvents="none">
-            <SuperiorSixLogo width={54} height={54} />
+            <View style={styles.logoMark}>
+              <SuperiorSixLogo width={54} height={54} />
+              {festive ? (
+                <View style={styles.santaHat} accessibilityLabel="Santa hat">
+                  <SantaHat width={40} />
+                </View>
+              ) : null}
+            </View>
           </View>
 
           <View style={[styles.side, styles.sideRight]}>
@@ -185,6 +194,10 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     overflow: 'hidden',
   },
+  /** Let the Santa hat peek above the logo without clipping the cone. */
+  cardFestive: {
+    overflow: 'visible',
+  },
   bar: {
     paddingHorizontal: 16,
     paddingVertical: 10,
@@ -192,6 +205,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  barFestive: {
+    // Room for the hat tip above the 54px logo.
+    paddingTop: 18,
+    minHeight: 92,
   },
   potBanner: {
     alignItems: 'center',
@@ -228,6 +246,22 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  logoMark: {
+    width: 54,
+    height: 54,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  santaHat: {
+    position: 'absolute',
+    // Brim sits across the top of the circle (worn, not a tilted overlay).
+    // Centered on the 54px logo (hat width 40 → left 7).
+    top: -18,
+    left: 7,
+    // Tiny lean only — keep it nearly upright.
+    transform: [{ rotate: '-4deg' }],
+    zIndex: 2,
   },
   value: {
     color: colors.text,
