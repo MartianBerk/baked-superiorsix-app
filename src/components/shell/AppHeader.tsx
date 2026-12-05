@@ -175,8 +175,22 @@ export function AppHeader({
             <View style={styles.logoMark}>
               <SuperiorSixLogo width={54} height={54} />
               {festive ? (
-                <View style={styles.santaHat} accessibilityLabel="Santa hat">
-                  <SantaHat width={HAT_W} />
+                // Nested pivot: seat View at the 320° circumference point, then
+                // offset the hat so the brim centre is the rotate origin.
+                <View
+                  style={styles.santaSeat}
+                  accessibilityLabel="Santa hat"
+                  pointerEvents="none"
+                >
+                  <View
+                    style={{
+                      transform: [{ rotate: `${HAT_ROTATE_DEG}deg` }],
+                    }}
+                  >
+                    <View style={styles.santaHatOffset}>
+                      <SantaHat width={HAT_W} />
+                    </View>
+                  </View>
                 </View>
               ) : null}
             </View>
@@ -282,24 +296,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  santaHat: {
+  /** 0×0 anchor on the logo circumference (~320° / 10:40). */
+  santaSeat: {
     position: 'absolute',
-    top: 0,
-    left: 0,
+    left: SEAT_X,
+    top: SEAT_Y,
+    width: 0,
+    height: 0,
+    zIndex: 2,
+  },
+  /** Pull brim centre onto the seat anchor before rotation. */
+  santaHatOffset: {
+    marginLeft: -BRIM_X,
+    marginTop: -BRIM_Y,
     width: HAT_W,
     height: HAT_H,
-    /**
-     * RN applies transforms right→left: move brim to origin, rotate so the tip
-     * points radially out at 320°, then translate brim onto the seat point.
-     */
-    transform: [
-      { translateX: SEAT_X },
-      { translateY: SEAT_Y },
-      { rotate: `${HAT_ROTATE_DEG}deg` },
-      { translateX: -BRIM_X },
-      { translateY: -BRIM_Y },
-    ],
-    zIndex: 2,
   },
   value: {
     color: colors.text,
