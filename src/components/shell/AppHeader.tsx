@@ -255,10 +255,12 @@ const styles = StyleSheet.create({
   },
   santaHat: {
     position: 'absolute',
-    // Brim overlaps the top of the circular logo so it looks worn.
-    top: -16,
-    left: 6,
-    transform: [{ rotate: '-22deg' }],
+    // Brim sits across the top of the circle (worn, not a tilted overlay).
+    // Centered on the 54px logo (hat width 40 → left 7).
+    top: -18,
+    left: 7,
+    // Tiny lean only — keep it nearly upright.
+    transform: [{ rotate: '-4deg' }],
     zIndex: 2,
   },
   value: {
