@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { isDecemberFestive, Snowfall } from '@/components/festive';
 import { AppHeader } from '@/components/shell/AppHeader';
 import { BottomMenu } from '@/components/shell/BottomMenu';
 import { DualModeAuthReset } from '@/components/shell/DualModeAuthReset';
@@ -31,6 +32,8 @@ function SuperSixTabs() {
   // Mutual exclusion — only the open tournament’s icon appears.
   const showEuros = eurosOpen;
   const showWorldcup = worldcupOpen && !eurosOpen;
+
+  const festive = isDecemberFestive();
 
   return (
     <View style={styles.shell}>
@@ -97,6 +100,7 @@ function SuperSixTabs() {
         />
         </Tabs>
       </TabTransitionProvider>
+      {festive ? <Snowfall /> : null}
     </View>
   );
 }
