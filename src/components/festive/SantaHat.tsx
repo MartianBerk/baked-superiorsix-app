@@ -9,34 +9,34 @@ type Props = {
  * Gravity-hung Santa hat.
  *
  * Brim midpoint stays at (40, 48) for the ~325° circumference seat. The brim
- * is longer toward local +X (toward 360°). Red cone seats on a flat brim-top
- * edge (y=39) end-to-end; crown/tip width unchanged.
+ * is longer toward local +X (toward 360°). Red cone base overlaps into the
+ * brim (y≈44) so the cream cuff covers the join; crown/tip width unchanged.
  *
  * viewBox brim centre ≈ (40, 48) in 92×72.
  */
 const HAT_XML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 72">
   <ellipse cx="46" cy="56" rx="36" ry="5" fill="rgba(0,0,0,0.22)"/>
   <!--
-    Arrive at the brim top before the right end, then run flat along y=39
-    so the red meets the cuff with no diagonal gap at 360°.
+    Base runs under the brim (y=44) so red tucks into the cuff — no AA gap.
+    Crown/tip curves unchanged in width; only the seat edge drops lower.
   -->
-  <path d="M 78 39
-    L 30 39
-    C 22 42 12 48 10 56
+  <path d="M 78 44
+    L 30 44
+    C 22 46 12 50 10 56
     C 6 48 4 34 6 22
     C 8 8 20 0 32 2
     C 46 4 58 16 66 28
-    C 68 32 70 39 70 39
-    L 78 39 Z" fill="#C62828"/>
-  <path d="M 64 39
-    L 34 39
-    C 28 42 20 46 16 50
+    C 68 32 70 39 70 44
+    L 78 44 Z" fill="#C62828"/>
+  <path d="M 64 44
+    L 34 44
+    C 28 46 20 48 16 52
     C 14 42 12 32 12 24
     C 12 14 20 6 28 8
     C 40 10 50 20 56 30
-    C 58 34 60 39 60 39
-    L 64 39 Z" fill="#E53935" opacity="0.42"/>
-  <!-- Brim top stays at y=39 through the 360° end, then rounds down. -->
+    C 58 34 60 39 60 44
+    L 64 44 Z" fill="#E53935" opacity="0.42"/>
+  <!-- Brim drawn on top of red so the cuff covers the overlapped base. -->
   <path d="M 18 48
     C 18 40 26 39 40 39
     L 78 39
