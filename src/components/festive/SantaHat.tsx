@@ -21,14 +21,14 @@ const HAT_XML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 72">
     Cone: drop into the brim early, then flat underlap at y=50.
     Crown/tip width kept the same — only the seat edge is pushed deeper.
   -->
-  <path d="M 80 50
+  <path d="M 76 50
     L 28 50
     C 20 48 12 50 10 56
     C 6 48 4 34 6 22
     C 8 8 20 0 32 2
     C 46 4 58 16 66 28
     C 70 34 72 42 74 50
-    L 80 50 Z" fill="#C62828"/>
+    L 76 50 Z" fill="#C62828"/>
   <path d="M 66 50
     L 32 50
     C 26 48 18 48 16 52
@@ -37,8 +37,8 @@ const HAT_XML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 72">
     C 40 10 50 20 56 30
     C 60 36 62 44 64 50
     L 66 50 Z" fill="#E53935" opacity="0.42"/>
-  <!-- Extra underlap so cream always covers the join (esp. 360° end). -->
-  <path d="M 26 37 L 82 37 L 82 54 L 26 54 Z" fill="#C62828"/>
+  <!-- Underlap clipped inside the brim (x≤76, y≥39) — no red past the cuff. -->
+  <path d="M 28 39 L 76 39 L 76 54 L 28 54 Z" fill="#C62828"/>
   <!-- Brim on top of all red underlap. -->
   <path d="M 18 48
     C 18 40 26 39 40 39
