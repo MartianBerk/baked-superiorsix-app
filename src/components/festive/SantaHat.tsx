@@ -10,8 +10,8 @@ type Props = {
  *
  * Brim midpoint stays at (40, 48) for the ~325° circumference seat. The brim
  * is longer toward local +X, which after the seat rotate covers more of the
- * logo’s upper arc toward 360° / 12 o’clock. Red cone base fills down to the
- * brim’s top edge; crown/tip width unchanged.
+ * logo’s upper arc toward 360° / 12 o’clock. Red cone base is a flat edge on
+ * the brim top (y=39); crown/tip width unchanged.
  *
  * viewBox brim centre ≈ (40, 48) in 92×72.
  */
@@ -19,21 +19,23 @@ const HAT_XML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 72">
   <!-- Shadow under the widened brim (extra length toward +X / 360°). -->
   <ellipse cx="46" cy="56" rx="36" ry="5" fill="rgba(0,0,0,0.22)"/>
   <!--
-    Crown/tip paths unchanged in width. Base edge runs along the brim top
-    (y≈39) so the red fills down to the white cuff.
+    Flat base along brim top (y=39), then same crown width → hang tip.
+    Tip/crown control points kept tight; only the seat edge is extended.
   -->
-  <path d="M 76 39
-    C 66 22 50 4 32 2
-    C 20 0 8 8 6 22
-    C 4 34 8 48 16 56
-    C 20 52 26 44 30 39
-    C 48 39 64 39 76 39 Z" fill="#C62828"/>
-  <path d="M 62 39
-    C 54 24 40 10 28 8
-    C 20 6 12 14 12 24
-    C 12 34 16 44 22 48
-    C 26 44 30 40 34 39
-    C 46 39 56 39 62 39 Z" fill="#E53935" opacity="0.42"/>
+  <path d="M 78 39
+    L 30 39
+    C 22 42 12 48 10 56
+    C 6 48 4 34 6 22
+    C 8 8 20 0 32 2
+    C 48 4 62 18 72 30
+    C 76 34 78 37 78 39 Z" fill="#C62828"/>
+  <path d="M 64 39
+    L 34 39
+    C 28 42 20 46 16 50
+    C 14 42 12 32 12 24
+    C 12 14 20 6 28 8
+    C 40 10 52 22 60 32
+    C 62 35 64 37 64 39 Z" fill="#E53935" opacity="0.42"/>
   <!--
     Brim: midpoint still (40, 48). Short toward −X (~9 o’clock), long toward
     +X (~360° / 12 o’clock on the logo rim after seat rotate).
