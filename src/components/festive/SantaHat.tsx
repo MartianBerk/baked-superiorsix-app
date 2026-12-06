@@ -22,18 +22,18 @@ const HAT_XML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 72">
     Crown/tip paths unchanged in width. Base edge runs along the brim top
     (y≈39) so the red fills down to the white cuff.
   -->
-  <path d="M 70 39
-    C 64 22 50 4 32 2
+  <path d="M 76 39
+    C 66 22 50 4 32 2
     C 20 0 8 8 6 22
     C 4 34 8 48 16 56
     C 20 52 26 44 30 39
-    C 42 39 56 39 70 39 Z" fill="#C62828"/>
-  <path d="M 58 39
-    C 52 24 40 10 28 8
+    C 48 39 64 39 76 39 Z" fill="#C62828"/>
+  <path d="M 62 39
+    C 54 24 40 10 28 8
     C 20 6 12 14 12 24
     C 12 34 16 44 22 48
     C 26 44 30 40 34 39
-    C 42 39 52 39 58 39 Z" fill="#E53935" opacity="0.42"/>
+    C 46 39 56 39 62 39 Z" fill="#E53935" opacity="0.42"/>
   <!--
     Brim: midpoint still (40, 48). Short toward −X (~9 o’clock), long toward
     +X (~360° / 12 o’clock on the logo rim after seat rotate).
