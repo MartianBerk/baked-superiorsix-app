@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { DifficultyPips } from '@/features/matches/DifficultyPips';
 import { colors } from '@/theme';
 
+import { statusStripPlatformStyle } from './headerChrome';
 import type { RoundStatus } from './roundStatus';
 
 type Props = {
@@ -55,7 +56,7 @@ export function RoundStatusStrip({ status }: Props) {
 
   return (
     <View
-      style={styles.strip}
+      style={[styles.strip, statusStripPlatformStyle]}
       accessibilityRole="summary"
       accessibilityLabel={[primary, rival].filter(Boolean).join('. ')}
     >
