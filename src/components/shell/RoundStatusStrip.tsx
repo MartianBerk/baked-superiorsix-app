@@ -3,7 +3,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import { DifficultyPips } from '@/features/matches/DifficultyPips';
 import { colors } from '@/theme';
 
-import { statusStripPlatformStyle } from './headerChrome';
 import type { RoundStatus } from './roundStatus';
 
 type Props = {
@@ -56,7 +55,7 @@ export function RoundStatusStrip({ status }: Props) {
 
   return (
     <View
-      style={[styles.strip, statusStripPlatformStyle]}
+      style={styles.strip}
       accessibilityRole="summary"
       accessibilityLabel={[primary, rival].filter(Boolean).join('. ')}
     >
@@ -81,6 +80,11 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.border,
     backgroundColor: colors.menuBar,
+    // Card radius is 20; clip the darker strip so square corners cannot
+    // paint through the rounded header border (festive overflow is visible).
+    borderBottomLeftRadius: 20 - StyleSheet.hairlineWidth,
+    borderBottomRightRadius: 20 - StyleSheet.hairlineWidth,
+    overflow: 'hidden',
   },
   primary: {
     color: colors.textMuted,

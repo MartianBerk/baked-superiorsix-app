@@ -20,7 +20,6 @@ import {
   formatPotBannerLine,
   formatSplitPotBannerLine,
 } from './potBanner';
-import { headerCardPlatformStyle } from './headerChrome';
 import { useRoundStatus } from './RoundStatusContext';
 import { RoundStatusStrip } from './RoundStatusStrip';
 import {
@@ -164,13 +163,7 @@ export function AppHeader({
       ]}
       accessibilityLabel={headerA11y || 'Superior Six'}
     >
-      <View
-        style={[
-          styles.card,
-          festive && styles.cardFestive,
-          headerCardPlatformStyle,
-        ]}
-      >
+      <View style={[styles.card, festive && styles.cardFestive]}>
         <View style={[styles.bar, festive && styles.barFestive]}>
           <View style={styles.side}>
             {resolvedRound ? (
