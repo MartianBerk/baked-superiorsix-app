@@ -80,6 +80,11 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.border,
     backgroundColor: colors.menuBar,
+    // Card radius is 20; clip the darker strip so square corners cannot
+    // paint through the rounded header border (festive overflow is visible).
+    borderBottomLeftRadius: 20 - StyleSheet.hairlineWidth,
+    borderBottomRightRadius: 20 - StyleSheet.hairlineWidth,
+    overflow: 'hidden',
   },
   primary: {
     color: colors.textMuted,
