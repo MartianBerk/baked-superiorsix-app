@@ -17,11 +17,13 @@ import { useScoresTabMode } from '@/features/scores/ScoresTabModeContext';
 import { colors } from '@/theme';
 
 import { PotRollAmount } from './PotRollAmount';
+import { WeekRollLabel } from './WeekRollLabel';
 import {
   formatPotBannerLine,
   formatSplitPotBannerLine,
 } from './potBanner';
 import { usePotShouldRoll } from './usePotShouldRoll';
+import { parseRoundLabel } from './weekRoll';
 import { useRoundStatus } from './RoundStatusContext';
 import { RoundStatusStrip } from './RoundStatusStrip';
 import {
@@ -109,6 +111,12 @@ export function AppHeader({
   const resolvedRound = (
     roundLabel ?? (chromeReady ? gamedayHeader.roundLabel : '')
   ).trim();
+  const weekNumber = parseRoundLabel(resolvedRound);
+  // Week 1 never rolls — paint `#1` as soon as meta is ready.
+  // Later weeks wait on the same trigger as the pot so a returning
+  // player who already predicted does not flash a roll.
+  const weekReady =
+    resolvedRound.length > 0 && (weekNumber === 1 || potShouldRoll != null);
   const resolvedPrize = (
     prizeLabel ?? (chromeReady ? gamedayHeader.prizeLabel : '')
   ).trim();
@@ -169,8 +177,13 @@ export function AppHeader({
       <View style={[styles.card, festive && styles.cardFestive]}>
         <View style={[styles.bar, festive && styles.barFestive]}>
           <View style={styles.side}>
-            {resolvedRound ? (
-              <Text style={styles.value}>{resolvedRound}</Text>
+            {weekReady ? (
+              <WeekRollLabel
+                key={`${isAuthenticated ? 'in' : 'out'}:${resolvedRound}`}
+                label={resolvedRound}
+                play={potShouldRoll === true}
+                textStyle={styles.value}
+              />
             ) : null}
           </View>
 
