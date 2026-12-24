@@ -28,8 +28,8 @@ const ROLL_EASING = Easing.inOut(Easing.cubic);
 const LINE_HEIGHT = 22;
 
 /**
- * Header game week: optional upward roll from `#n-1` to `#n`, then the same
- * static `#n` text as the rest of the chrome. Week 1 stays static.
+ * Header game week: `#` stays still while the number rolls up from n-1 to n,
+ * then the same static `#n` text as the rest of the chrome. Week 1 stays static.
  * Does not change the settled week number.
  */
 export function WeekRollLabel({ label, play, textStyle }: Props) {
@@ -65,41 +65,57 @@ export function WeekRollLabel({ label, play, textStyle }: Props) {
     return <Text style={textStyle}>{label}</Text>;
   }
 
+  const previousDigits = String(week - 1);
+  const settledDigits = String(week);
+
   return (
     <View
-      style={styles.window}
+      style={styles.row}
       accessibilityLabel={label}
       accessibilityRole="text"
     >
-      {/* Invisible settled label keeps the left chrome width stable. */}
-      <Text style={[textStyle, styles.sizer, { height: LINE_HEIGHT, lineHeight: LINE_HEIGHT }]}>
-        {label}
-      </Text>
-      <Animated.View style={[styles.reel, reelStyle]}>
+      <Text style={textStyle}>#</Text>
+      <View style={styles.window}>
+        {/* Invisible settled digits keep the number slot width stable. */}
         <Text
           style={[
             textStyle,
-            styles.line,
+            styles.sizer,
             { height: LINE_HEIGHT, lineHeight: LINE_HEIGHT },
           ]}
         >
-          {previous}
+          {settledDigits}
         </Text>
-        <Text
-          style={[
-            textStyle,
-            styles.line,
-            { height: LINE_HEIGHT, lineHeight: LINE_HEIGHT },
-          ]}
-        >
-          {label}
-        </Text>
-      </Animated.View>
+        <Animated.View style={[styles.reel, reelStyle]}>
+          <Text
+            style={[
+              textStyle,
+              styles.line,
+              { height: LINE_HEIGHT, lineHeight: LINE_HEIGHT },
+            ]}
+          >
+            {previousDigits}
+          </Text>
+          <Text
+            style={[
+              textStyle,
+              styles.line,
+              { height: LINE_HEIGHT, lineHeight: LINE_HEIGHT },
+            ]}
+          >
+            {settledDigits}
+          </Text>
+        </Animated.View>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   window: {
     height: LINE_HEIGHT,
     overflow: 'hidden',
