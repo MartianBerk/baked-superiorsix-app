@@ -16,10 +16,12 @@ import { useLeadersTabMode } from '@/features/leaders/LeadersTabModeContext';
 import { useScoresTabMode } from '@/features/scores/ScoresTabModeContext';
 import { colors } from '@/theme';
 
+import { PotRollAmount } from './PotRollAmount';
 import {
   formatPotBannerLine,
   formatSplitPotBannerLine,
 } from './potBanner';
+import { usePotShouldRoll } from './usePotShouldRoll';
 import { useRoundStatus } from './RoundStatusContext';
 import { RoundStatusStrip } from './RoundStatusStrip';
 import {
@@ -102,6 +104,7 @@ export function AppHeader({
     sideGamePickingStatus,
     gamedayHeader,
   } = useRoundStatus();
+  const potShouldRoll = usePotShouldRoll();
   const chromeReady = gamedayHeader.metaLoaded;
   const resolvedRound = (
     roundLabel ?? (chromeReady ? gamedayHeader.roundLabel : '')
@@ -197,8 +200,13 @@ export function AppHeader({
           </View>
 
           <View style={[styles.side, styles.sideRight]}>
-            {resolvedPrize ? (
-              <Text style={styles.value}>{resolvedPrize}</Text>
+            {resolvedPrize && potShouldRoll != null ? (
+              <PotRollAmount
+                key={`${isAuthenticated ? 'in' : 'out'}:${resolvedPrize}`}
+                label={resolvedPrize}
+                play={potShouldRoll}
+                textStyle={styles.value}
+              />
             ) : null}
           </View>
         </View>
