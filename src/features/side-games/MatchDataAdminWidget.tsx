@@ -12,6 +12,7 @@ import {
 import { SvgXml } from 'react-native-svg';
 
 import {
+  cancelMatchDataMatch,
   finishMatchDataMatch,
   finishRoundMatchData,
   getLiveScores,
@@ -199,6 +200,25 @@ export function MatchDataAdminWidget() {
       await load('refresh');
     } catch (err) {
       setError(formatApiError(err, 'Could not finish match.'));
+    } finally {
+      setOverrideBusy(false);
+    }
+  };
+
+  const onCancelMatch = async (match: AdminMatch) => {
+    if (!token || overrideBusy) {
+      return;
+    }
+    setOverrideBusy(true);
+    setError(null);
+    setNote(null);
+    try {
+      const updated = await cancelMatchDataMatch(token, match.id);
+      setNote(`${updated.home_team} v ${updated.away_team} cancelled.`);
+      setExpandedMatchId(null);
+      await load('refresh');
+    } catch (err) {
+      setError(formatApiError(err, 'Could not cancel match.'));
     } finally {
       setOverrideBusy(false);
     }
@@ -416,6 +436,21 @@ export function MatchDataAdminWidget() {
                                     accessibilityLabel={`Away score for ${match.away_team}`}
                                   />
                                 </View>
+                                <Pressable
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`Cancel ${matchName(match)}`}
+                                  disabled={overrideBusy}
+                                  onPress={() => {
+                                    void onCancelMatch(match);
+                                  }}
+                                  style={({ pressed }) => [
+                                    styles.button,
+                                    overrideBusy && styles.buttonDisabled,
+                                    pressed && !overrideBusy && styles.pressed,
+                                  ]}
+                                >
+                                  <Text style={styles.buttonText}>Cancel</Text>
+                                </Pressable>
                                 <Pressable
                                   accessibilityRole="button"
                                   accessibilityLabel={`Submit scores for ${matchName(match)}`}
@@ -688,8 +723,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     paddingHorizontal: 12,
-    paddingTop: 8,
-    paddingBottom: 12,
+    paddingTop: 4,
+    paddingBottom: 8,
   },
   finishRow: {
     paddingHorizontal: 0,
@@ -697,8 +732,9 @@ const styles = StyleSheet.create({
   },
   button: {
     minWidth: 88,
+    minHeight: 32,
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 6,
     borderRadius: 12,
     backgroundColor: colors.accent,
     alignItems: 'center',

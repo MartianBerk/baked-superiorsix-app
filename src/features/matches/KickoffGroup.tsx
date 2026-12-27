@@ -2,7 +2,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import type { AdminMatch, LeagueInfo } from '@/api/superiorsix';
-import { isPostponedStatus } from '@/features/scores/liveScoreDisplay';
+import {
+  isCancelledStatus,
+  isPostponedStatus,
+} from '@/features/scores/liveScoreDisplay';
 import { scoreListChrome } from '@/features/scores/scoreListChrome';
 import { colors } from '@/theme';
 
@@ -86,12 +89,13 @@ export function KickoffGroup({
       {expanded
         ? group.matches.map((match) => {
             const selected = match.use_match;
-            const postponed = isPostponedStatus(match.status);
-            // Postponed: block add, allow drop if already on the slate.
+            const blocked =
+              isPostponedStatus(match.status) || isCancelledStatus(match.status);
+            // Postponed / cancelled: block add, allow drop if already on the slate.
             // Otherwise block add only when all 6 slots are full.
             const disabled =
               readOnly ||
-              (postponed ? !selected : !selected && selectionsFull);
+              (blocked ? !selected : !selected && selectionsFull);
             const leagueCode =
               (typeof match.league_code === 'string' &&
               match.league_code.trim()

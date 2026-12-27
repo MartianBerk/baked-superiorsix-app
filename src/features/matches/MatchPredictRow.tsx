@@ -18,6 +18,7 @@ import { PickOutcomeBadge } from '@/features/scores/PickOutcomeBadge';
 import {
   formatAlignedScore,
   formatMatchMinute,
+  fixtureStatusMark,
   isPostponedStatus,
 } from '@/features/scores/liveScoreDisplay';
 import {
@@ -39,7 +40,8 @@ const CHEVRON_UP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" 
 export function teamColumnWidthForMatches(matches: LiveMatch[]): number {
   let maxChars = 0;
   for (const match of matches) {
-    const awayExtra = isPostponedStatus(match.status) ? 4 : 0;
+    const awayExtra =
+      isPostponedStatus(match.status) || match.status === 'CANCELLED' ? 4 : 0;
     maxChars = Math.max(
       maxChars,
       match.home_team.length,
@@ -90,6 +92,7 @@ export function MatchPredictRow({
   /** Lock forces sections closed without a cascading setState effect. */
   const open = expanded && !locked;
   const postponed = isPostponedStatus(match.status);
+  const statusMark = fixtureStatusMark(match.status);
   const leagueCode =
     typeof match.league_code === 'string' && match.league_code.trim()
       ? match.league_code.trim()
@@ -154,8 +157,8 @@ export function MatchPredictRow({
           </Text>
           <Text style={scoreListChrome.team} numberOfLines={1}>
             {match.away_team}
-            {postponed ? (
-              <Text style={styles.postponedMark}> (P)</Text>
+            {statusMark ? (
+              <Text style={styles.postponedMark}>{statusMark}</Text>
             ) : null}
           </Text>
         </View>
@@ -372,7 +375,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     marginTop: 8,
     paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingVertical: 4,
     borderRadius: 10,
     backgroundColor: colors.menuActive,
     borderWidth: StyleSheet.hairlineWidth,

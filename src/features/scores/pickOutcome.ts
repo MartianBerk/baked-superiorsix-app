@@ -2,6 +2,7 @@ import type { LiveMatch, PredictionChoice } from '@/api/superiorsix';
 
 import {
   hasKickedOff,
+  isCancelledStatus,
   isFinishedStatus,
   isPlayingStatus,
   isPostponedStatus,
@@ -38,7 +39,7 @@ export function scoresHaveStarted(
   match: Pick<LiveMatch, 'match_date' | 'status'>,
   now: Date = new Date(),
 ): boolean {
-  if (isPostponedStatus(match.status)) {
+  if (isPostponedStatus(match.status) || isCancelledStatus(match.status)) {
     return false;
   }
   return (

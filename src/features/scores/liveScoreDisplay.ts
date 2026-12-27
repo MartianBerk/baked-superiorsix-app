@@ -85,6 +85,26 @@ export function isPostponedStatus(status: string | null | undefined): boolean {
   return normalizeStatus(status) === 'POSTPONED';
 }
 
+export function isCancelledStatus(status: string | null | undefined): boolean {
+  return normalizeStatus(status) === 'CANCELLED';
+}
+
+/** Closed like finished: FINISHED or CANCELLED. */
+export function isClosedStatus(status: string | null | undefined): boolean {
+  return isFinishedStatus(status) || isCancelledStatus(status);
+}
+
+/** Short mark used on fixture rows that already show postponed as `(P)`. */
+export function fixtureStatusMark(status: string | null | undefined): string {
+  if (isPostponedStatus(status)) {
+    return ' (P)';
+  }
+  if (isCancelledStatus(status)) {
+    return ' (C)';
+  }
+  return '';
+}
+
 /** True once `now + 10m >= kickoff` (prediction / expand lock). */
 export function isPastKickoffLock(
   matchDateIso: string | null | undefined,
@@ -115,7 +135,7 @@ export function matchHasStarted(
   status: string | null | undefined,
   now: Date = new Date(),
 ): boolean {
-  if (isPostponedStatus(status)) {
+  if (isPostponedStatus(status) || isCancelledStatus(status)) {
     return false;
   }
   return (
@@ -136,7 +156,7 @@ export function formatAlignedScore(
   _now: Date = new Date(),
 ): string {
   void _now;
-  if (isPostponedStatus(input.status)) {
+  if (isPostponedStatus(input.status) || isCancelledStatus(input.status)) {
     return '- : -';
   }
 
@@ -200,7 +220,9 @@ export function shouldPollLiveScores(
   }
 
   const nowMs = now.getTime();
-  const active = matches.filter((m) => !isPostponedStatus(m.status));
+  const active = matches.filter(
+    (m) => !isPostponedStatus(m.status) && !isCancelledStatus(m.status),
+  );
   if (active.length === 0) {
     return false;
   }
@@ -223,7 +245,7 @@ export function shouldPollLiveScores(
       continue;
     }
     anyKickedOff = true;
-    if (!isFinishedStatus(match.status)) {
+    if (!isClosedStatus(match.status)) {
       anyKickedOffUnfinished = true;
     }
   }
@@ -248,7 +270,7 @@ export function msUntilNextKickoff(
   const nowMs = now.getTime();
   let next: number | null = null;
   for (const match of matches) {
-    if (isPostponedStatus(match.status)) {
+    if (isPostponedStatus(match.status) || isCancelledStatus(match.status)) {
       continue;
     }
     const kickoff = kickoffMs(match.matchDateIso);

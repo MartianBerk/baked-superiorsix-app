@@ -200,8 +200,9 @@ const styles = StyleSheet.create({
   },
   submit: {
     minWidth: 80,
-    minHeight: 40,
+    minHeight: 32,
     paddingHorizontal: 14,
+    paddingVertical: 6,
     borderRadius: 10,
     backgroundColor: colors.accent,
     alignItems: 'center',
