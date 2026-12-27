@@ -1185,6 +1185,85 @@ export async function listMatches(
   return body.matches ?? [];
 }
 
+/** Unfinished fixtures for one extractor league (`GET /admin/matchdata`). */
+export type MatchDataLeague = {
+  code: string;
+  min_match_date: string | null;
+  unfinished_count: number;
+  matches: AdminMatch[];
+};
+
+/** CLI-equivalent sync window (`POST /admin/matchdata/sync`). */
+export type MatchDataSyncResult = {
+  league: string;
+  date_from: string;
+  days_ahead: number;
+  date_to: string;
+  live: boolean;
+  count: number;
+};
+
+export type MatchDataFinishRoundResult = {
+  live: boolean;
+  leagues: MatchDataSyncResult[];
+};
+
+/**
+ * `GET /admin/matchdata` — unfinished (`status !== FINISHED`) fixtures per
+ * extractor league. Admin only. `/admin/listmatches` is date-range capped.
+ */
+export async function listMatchData(token: string): Promise<MatchDataLeague[]> {
+  let response: Response;
+  try {
+    response = await apiFetch('game', '/admin/matchdata', { token });
+  } catch {
+    throw gameUnreachable();
+  }
+  const body = await readApiJson<{ leagues: MatchDataLeague[] }>(response);
+  return body.leagues ?? [];
+}
+
+/**
+ * `POST /admin/matchdata/sync` — normal match extractor for one league
+ * (`live` is never set). Admin only.
+ */
+export async function syncMatchData(
+  token: string,
+  league: string,
+): Promise<MatchDataSyncResult> {
+  let response: Response;
+  try {
+    response = await apiFetch('game', '/admin/matchdata/sync', {
+      token,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ league }),
+    });
+  } catch {
+    throw gameUnreachable();
+  }
+  return readApiJson<MatchDataSyncResult>(response);
+}
+
+/**
+ * `POST /admin/matchdata/finishround` — sync each live-mode league with the
+ * normal extractor. Admin only.
+ */
+export async function finishRoundMatchData(
+  token: string,
+): Promise<MatchDataFinishRoundResult> {
+  let response: Response;
+  try {
+    response = await apiFetch('game', '/admin/matchdata/finishround', {
+      token,
+      method: 'POST',
+    });
+  } catch {
+    throw gameUnreachable();
+  }
+  return readApiJson<MatchDataFinishRoundResult>(response);
+}
+
 /** `POST /admin/addmatch` — select a fixture as Super Six game N. */
 export async function addMatch(
   token: string,

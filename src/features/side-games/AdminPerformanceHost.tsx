@@ -8,10 +8,12 @@ import {
   AdminPerformanceScrubber,
   type AdminPerformanceView,
 } from './AdminPerformanceScrubber';
+import { MatchDataAdminWidget } from './MatchDataAdminWidget';
 import { SideGamesAdminWidget } from './SideGamesAdminWidget';
 
 /**
- * Leaders admin mode: Round ↔ Tournament scrubber, then the matching widget.
+ * Leaders admin mode: Round ↔ Match Data ↔ Tournament scrubber, then the
+ * matching widget.
  */
 export function AdminPerformanceHost() {
   const [view, setView] = useState<AdminPerformanceView>('round');
@@ -21,7 +23,9 @@ export function AdminPerformanceHost() {
       <View style={styles.scrubberWrap}>
         <AdminPerformanceScrubber mode={view} onChange={setView} />
       </View>
-      {view === 'round' ? <RoundAdminWidget /> : <SideGamesAdminWidget />}
+      {view === 'round' ? <RoundAdminWidget /> : null}
+      {view === 'match-data' ? <MatchDataAdminWidget /> : null}
+      {view === 'side-games' ? <SideGamesAdminWidget /> : null}
     </View>
   );
 }
