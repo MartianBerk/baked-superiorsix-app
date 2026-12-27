@@ -123,10 +123,10 @@ const styles = StyleSheet.create({
     marginTop: 20,
     backgroundColor: colors.menuActive,
     borderRadius: 12,
-    paddingVertical: 14,
+    paddingVertical: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 48,
+    minHeight: 36,
   },
   buttonText: {
     color: colors.text,

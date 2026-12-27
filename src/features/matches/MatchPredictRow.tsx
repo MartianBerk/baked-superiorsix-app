@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     marginTop: 8,
     paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingVertical: 4,
     borderRadius: 10,
     backgroundColor: colors.menuActive,
     borderWidth: StyleSheet.hairlineWidth,

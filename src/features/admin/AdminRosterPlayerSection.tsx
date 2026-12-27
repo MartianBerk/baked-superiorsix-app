@@ -325,10 +325,10 @@ const styles = StyleSheet.create({
     marginTop: 4,
     backgroundColor: colors.accent,
     borderRadius: 12,
-    paddingVertical: 14,
+    paddingVertical: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 48,
+    minHeight: 36,
   },
   buttonText: {
     color: colors.text,
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
   },
   cancelButton: {
     alignItems: 'center',
-    paddingVertical: 10,
+    paddingVertical: 6,
   },
   cancelText: {
     color: colors.accentBright,

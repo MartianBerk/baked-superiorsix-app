@@ -879,7 +879,7 @@ const styles = StyleSheet.create({
   },
   pickerChip: {
     flex: 1,
-    minHeight: 40,
+    minHeight: 32,
     borderRadius: 10,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
@@ -967,7 +967,7 @@ const styles = StyleSheet.create({
   },
   button: {
     marginTop: 16,
-    minHeight: 44,
+    minHeight: 32,
     borderRadius: 12,
     backgroundColor: colors.accent,
     alignItems: 'center',
@@ -1008,7 +1008,7 @@ const styles = StyleSheet.create({
   },
   confirmButton: {
     flex: 1,
-    minHeight: 40,
+    minHeight: 32,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',

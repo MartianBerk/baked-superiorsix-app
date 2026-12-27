@@ -669,11 +669,11 @@ const styles = StyleSheet.create({
   },
   confirmButton: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 32,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 12,
+    paddingVertical: 6,
   },
   confirmCancel: {
     backgroundColor: colors.menuActive,
@@ -726,10 +726,10 @@ const styles = StyleSheet.create({
     marginTop: 8,
     backgroundColor: colors.accent,
     borderRadius: 12,
-    paddingVertical: 14,
+    paddingVertical: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 48,
+    minHeight: 36,
   },
   buttonDanger: {
     backgroundColor: colors.resultLose,

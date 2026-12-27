@@ -405,21 +405,6 @@ export function MatchDataAdminWidget() {
                             </View>
                             {openMatch ? (
                               <View style={styles.overrideRow}>
-                                <Pressable
-                                  accessibilityRole="button"
-                                  accessibilityLabel={`Cancel ${matchName(match)}`}
-                                  disabled={overrideBusy}
-                                  onPress={() => {
-                                    void onCancelMatch(match);
-                                  }}
-                                  style={({ pressed }) => [
-                                    styles.button,
-                                    overrideBusy && styles.buttonDisabled,
-                                    pressed && !overrideBusy && styles.pressed,
-                                  ]}
-                                >
-                                  <Text style={styles.buttonText}>Cancel</Text>
-                                </Pressable>
                                 <View style={styles.scoreField}>
                                   <Text style={styles.scoreLabel}>Home</Text>
                                   <TextInput
@@ -451,6 +436,21 @@ export function MatchDataAdminWidget() {
                                     accessibilityLabel={`Away score for ${match.away_team}`}
                                   />
                                 </View>
+                                <Pressable
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`Cancel ${matchName(match)}`}
+                                  disabled={overrideBusy}
+                                  onPress={() => {
+                                    void onCancelMatch(match);
+                                  }}
+                                  style={({ pressed }) => [
+                                    styles.button,
+                                    overrideBusy && styles.buttonDisabled,
+                                    pressed && !overrideBusy && styles.pressed,
+                                  ]}
+                                >
+                                  <Text style={styles.buttonText}>Cancel</Text>
+                                </Pressable>
                                 <Pressable
                                   accessibilityRole="button"
                                   accessibilityLabel={`Submit scores for ${matchName(match)}`}
@@ -723,8 +723,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     paddingHorizontal: 12,
-    paddingTop: 8,
-    paddingBottom: 12,
+    paddingTop: 4,
+    paddingBottom: 8,
   },
   finishRow: {
     paddingHorizontal: 0,
@@ -732,8 +732,9 @@ const styles = StyleSheet.create({
   },
   button: {
     minWidth: 88,
+    minHeight: 32,
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 6,
     borderRadius: 12,
     backgroundColor: colors.accent,
     alignItems: 'center',

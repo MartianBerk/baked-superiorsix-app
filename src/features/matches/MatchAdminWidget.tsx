@@ -1001,12 +1001,12 @@ const styles = StyleSheet.create({
   autopick: {
     minWidth: 88,
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 6,
     borderRadius: 12,
     backgroundColor: colors.menuActive,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 40,
+    minHeight: 32,
   },
   autopickPressed: {
     opacity: 0.85,
@@ -1049,8 +1049,9 @@ const styles = StyleSheet.create({
   },
   submit: {
     minWidth: 88,
+    minHeight: 32,
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 6,
     borderRadius: 12,
     backgroundColor: colors.accent,
     alignItems: 'center',
@@ -1085,9 +1086,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   undoButton: {
-    minHeight: 40,
+    minHeight: 32,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingVertical: 6,
     borderRadius: 12,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,

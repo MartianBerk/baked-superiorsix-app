@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 10,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 6,
     backgroundColor: colors.surface,
   },
   modeChipOn: {
@@ -284,10 +284,10 @@ const styles = StyleSheet.create({
     marginTop: 4,
     backgroundColor: colors.accent,
     borderRadius: 12,
-    paddingVertical: 14,
+    paddingVertical: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 48,
+    minHeight: 36,
   },
   buttonPressed: {
     opacity: 0.85,
