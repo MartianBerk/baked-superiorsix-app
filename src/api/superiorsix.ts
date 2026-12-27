@@ -1264,6 +1264,33 @@ export async function finishRoundMatchData(
   return readApiJson<MatchDataFinishRoundResult>(response);
 }
 
+/**
+ * `POST /admin/matchdata/matches/{id}/finish` — finish an unfinished Match Data
+ * fixture with supplied scores. Admin only. Not the Matches-admin 2h override.
+ */
+export async function finishMatchDataMatch(
+  token: string,
+  matchId: number,
+  scores: { home_score: number; away_score: number },
+): Promise<AdminMatch> {
+  let response: Response;
+  try {
+    response = await apiFetch(
+      'game',
+      `/admin/matchdata/matches/${matchId}/finish`,
+      {
+        token,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(scores),
+      },
+    );
+  } catch {
+    throw gameUnreachable();
+  }
+  return readApiJson<AdminMatch>(response);
+}
+
 /** `POST /admin/addmatch` — select a fixture as Super Six game N. */
 export async function addMatch(
   token: string,
