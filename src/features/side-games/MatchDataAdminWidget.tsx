@@ -360,10 +360,10 @@ export function MatchDataAdminWidget() {
                               <Text style={styles.gridMatch} numberOfLines={2}>
                                 {matchName(match)}
                               </Text>
-                              <Text style={styles.gridDate}>
+                              <Text style={styles.gridDate} numberOfLines={1}>
                                 {matchDate(match)}
                               </Text>
-                              <Text style={styles.gridStatus}>
+                              <Text style={styles.gridStatus} numberOfLines={1}>
                                 {match.status}
                               </Text>
                               <Pressable
@@ -586,7 +586,7 @@ const styles = StyleSheet.create({
   gridRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderTopWidth: StyleSheet.hairlineWidth,
@@ -609,14 +609,16 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   gridDate: {
-    width: 108,
+    width: 96,
+    flexShrink: 0,
     color: colors.text,
     fontSize: 11,
     fontWeight: '600',
     textAlign: 'right',
   },
   gridStatus: {
-    width: 72,
+    width: 88,
+    flexShrink: 0,
     color: colors.text,
     fontSize: 11,
     fontWeight: '600',
@@ -625,6 +627,8 @@ const styles = StyleSheet.create({
   matchChevron: {
     width: 28,
     height: 28,
+    flexShrink: 0,
+    marginLeft: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
