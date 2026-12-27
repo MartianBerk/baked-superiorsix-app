@@ -34,6 +34,8 @@ import { colors } from '@/theme';
 
 const ADMIN_ROLE = 'admin';
 const VISIBLE_UNFINISHED = 5;
+/** Same-day Match Data rows appear only after this much time past kickoff. */
+const MATCH_DATA_TODAY_GRACE_MS = 90 * 60 * 1000;
 
 const CHEVRON_DOWN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="CURRENT" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
 const CHEVRON_UP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="CURRENT" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>`;
@@ -58,6 +60,27 @@ function collapsedDate(league: MatchDataLeague): string {
   return utcDayKey(league.min_match_date);
 }
 
+/**
+ * Match Data grid: unfinished kickoff on a previous UTC day, or today UTC
+ * and more than 1.5 hours after kickoff. Collapsed date stays on
+ * ``min_match_date`` (UTC), including future unfinished fixtures.
+ */
+function isShownMatchDataKickoff(matchDate: string, now: Date = new Date()): boolean {
+  const kickoff = new Date(matchDate);
+  if (Number.isNaN(kickoff.getTime())) {
+    return false;
+  }
+  const kickoffDay = utcDayKey(kickoff);
+  const today = utcDayKey(now);
+  if (kickoffDay < today) {
+    return true;
+  }
+  if (kickoffDay > today) {
+    return false;
+  }
+  return now.getTime() - kickoff.getTime() > MATCH_DATA_TODAY_GRACE_MS;
+}
+
 function matchName(match: AdminMatch): string {
   return `${match.home_team} v ${match.away_team}`;
 }
@@ -79,8 +102,9 @@ function parseScoreInput(raw: string): number | null {
 }
 
 /**
- * Admin Match Data: per-league unfinished fixtures and CLI-equivalent sync.
- * Finish Round appears only while `/game/livescores` reports live mode.
+ * Admin Match Data: per-league unfinished fixtures whose kickoff is already
+ * in the past window, plus CLI-equivalent sync. Finish Round appears only
+ * while `/game/livescores` reports live mode.
  */
 export function MatchDataAdminWidget() {
   const { status, isAuthenticated, token, hasRole } = useAuth();
@@ -313,11 +337,11 @@ export function MatchDataAdminWidget() {
 
         {leagues.map((league) => {
           const open = !!expanded[league.code];
-          const shown = league.matches.slice(0, VISIBLE_UNFINISHED);
-          const overflow = Math.max(
-            0,
-            league.unfinished_count - shown.length,
+          const pastMatches = league.matches.filter((match) =>
+            isShownMatchDataKickoff(match.match_date),
           );
+          const shown = pastMatches.slice(0, VISIBLE_UNFINISHED);
+          const overflow = Math.max(0, pastMatches.length - shown.length);
           const syncDisabled =
             !league.min_match_date ||
             busyLeague != null ||

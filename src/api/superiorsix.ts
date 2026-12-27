@@ -1210,7 +1210,9 @@ export type MatchDataFinishRoundResult = {
 
 /**
  * `GET /admin/matchdata` — unfinished (not FINISHED or CANCELLED) fixtures per
- * extractor league. Admin only. `/admin/listmatches` is date-range capped.
+ * extractor league whose kickoff is a previous UTC day, or today UTC and more
+ * than 1.5 hours after kickoff. `min_match_date` still includes future
+ * unfinished fixtures. Admin only. `/admin/listmatches` is date-range capped.
  */
 export async function listMatchData(token: string): Promise<MatchDataLeague[]> {
   let response: Response;
