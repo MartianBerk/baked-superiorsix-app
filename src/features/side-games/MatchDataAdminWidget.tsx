@@ -6,11 +6,13 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import {
+  finishMatchDataMatch,
   finishRoundMatchData,
   getLiveScores,
   listMatchData,
@@ -63,6 +65,18 @@ function matchDate(match: AdminMatch): string {
   return formatKickoffDateLabels(match.match_date).full;
 }
 
+function parseScoreInput(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!/^\d+$/.test(trimmed)) {
+    return null;
+  }
+  const n = Number(trimmed);
+  if (!Number.isInteger(n) || n < 0) {
+    return null;
+  }
+  return n;
+}
+
 /**
  * Admin Match Data: per-league unfinished fixtures and CLI-equivalent sync.
  * Finish Round appears only while `/game/livescores` reports live mode.
@@ -78,6 +92,10 @@ export function MatchDataAdminWidget() {
   const [refreshing, setRefreshing] = useState(false);
   const [busyLeague, setBusyLeague] = useState<string | null>(null);
   const [finishBusy, setFinishBusy] = useState(false);
+  const [expandedMatchId, setExpandedMatchId] = useState<number | null>(null);
+  const [homeScore, setHomeScore] = useState('');
+  const [awayScore, setAwayScore] = useState('');
+  const [overrideBusy, setOverrideBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
@@ -144,6 +162,45 @@ export function MatchDataAdminWidget() {
       setError(formatApiError(err, 'Could not sync match data.'));
     } finally {
       setBusyLeague(null);
+    }
+  };
+
+  const parsedHome = parseScoreInput(homeScore);
+  const parsedAway = parseScoreInput(awayScore);
+  const canSubmitOverride =
+    !overrideBusy && parsedHome != null && parsedAway != null;
+
+  const toggleMatchOverride = (match: AdminMatch) => {
+    if (expandedMatchId === match.id) {
+      setExpandedMatchId(null);
+      return;
+    }
+    setExpandedMatchId(match.id);
+    setHomeScore(match.home_score == null ? '' : String(match.home_score));
+    setAwayScore(match.away_score == null ? '' : String(match.away_score));
+  };
+
+  const onFinishMatch = async (match: AdminMatch) => {
+    if (!token || !canSubmitOverride || parsedHome == null || parsedAway == null) {
+      return;
+    }
+    setOverrideBusy(true);
+    setError(null);
+    setNote(null);
+    try {
+      const updated = await finishMatchDataMatch(token, match.id, {
+        home_score: parsedHome,
+        away_score: parsedAway,
+      });
+      setNote(
+        `${updated.home_team} ${updated.home_score ?? parsedHome}–${updated.away_score ?? parsedAway} ${updated.away_team} finished.`,
+      );
+      setExpandedMatchId(null);
+      await load('refresh');
+    } catch (err) {
+      setError(formatApiError(err, 'Could not finish match.'));
+    } finally {
+      setOverrideBusy(false);
     }
   };
 
@@ -290,16 +347,107 @@ export function MatchDataAdminWidget() {
                         <Text style={[styles.gridStatus, styles.gridHeaderText]}>
                           Status
                         </Text>
+                        <View style={styles.matchChevron} />
                       </View>
-                      {shown.map((match) => (
-                        <View key={match.id} style={styles.gridRow}>
-                          <Text style={styles.gridMatch} numberOfLines={2}>
-                            {matchName(match)}
-                          </Text>
-                          <Text style={styles.gridDate}>{matchDate(match)}</Text>
-                          <Text style={styles.gridStatus}>{match.status}</Text>
-                        </View>
-                      ))}
+                      {shown.map((match) => {
+                        const openMatch = expandedMatchId === match.id;
+                        const matchChevron = (
+                          openMatch ? CHEVRON_UP : CHEVRON_DOWN
+                        ).replaceAll('CURRENT', colors.textMuted);
+                        return (
+                          <View key={match.id}>
+                            <View style={styles.gridRow}>
+                              <Text style={styles.gridMatch} numberOfLines={2}>
+                                {matchName(match)}
+                              </Text>
+                              <Text style={styles.gridDate}>
+                                {matchDate(match)}
+                              </Text>
+                              <Text style={styles.gridStatus}>
+                                {match.status}
+                              </Text>
+                              <Pressable
+                                accessibilityRole="button"
+                                accessibilityState={{ expanded: openMatch }}
+                                accessibilityLabel={`Finish ${matchName(match)}`}
+                                onPress={() => toggleMatchOverride(match)}
+                                style={({ pressed }) => [
+                                  styles.matchChevron,
+                                  pressed && styles.pressed,
+                                ]}
+                              >
+                                <SvgXml
+                                  xml={matchChevron}
+                                  width={16}
+                                  height={16}
+                                />
+                              </Pressable>
+                            </View>
+                            {openMatch ? (
+                              <View style={styles.overrideRow}>
+                                <View style={styles.scoreField}>
+                                  <Text style={styles.scoreLabel}>Home</Text>
+                                  <TextInput
+                                    style={styles.scoreInput}
+                                    value={homeScore}
+                                    onChangeText={setHomeScore}
+                                    keyboardType="number-pad"
+                                    inputMode="numeric"
+                                    maxLength={3}
+                                    editable={!overrideBusy}
+                                    placeholder="0"
+                                    placeholderTextColor={colors.textMuted}
+                                    accessibilityLabel={`Home score for ${match.home_team}`}
+                                  />
+                                </View>
+                                <Text style={styles.colon}>:</Text>
+                                <View style={styles.scoreField}>
+                                  <Text style={styles.scoreLabel}>Away</Text>
+                                  <TextInput
+                                    style={styles.scoreInput}
+                                    value={awayScore}
+                                    onChangeText={setAwayScore}
+                                    keyboardType="number-pad"
+                                    inputMode="numeric"
+                                    maxLength={3}
+                                    editable={!overrideBusy}
+                                    placeholder="0"
+                                    placeholderTextColor={colors.textMuted}
+                                    accessibilityLabel={`Away score for ${match.away_team}`}
+                                  />
+                                </View>
+                                <Pressable
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`Submit scores for ${matchName(match)}`}
+                                  disabled={!canSubmitOverride}
+                                  onPress={() => {
+                                    void onFinishMatch(match);
+                                  }}
+                                  style={({ pressed }) => [
+                                    styles.button,
+                                    !canSubmitOverride &&
+                                      styles.buttonDisabled,
+                                    pressed &&
+                                      canSubmitOverride &&
+                                      styles.pressed,
+                                  ]}
+                                >
+                                  {overrideBusy ? (
+                                    <ActivityIndicator
+                                      size="small"
+                                      color={colors.text}
+                                    />
+                                  ) : (
+                                    <Text style={styles.buttonText}>
+                                      Submit
+                                    </Text>
+                                  )}
+                                </Pressable>
+                              </View>
+                            ) : null}
+                          </View>
+                        );
+                      })}
                     </View>
                   )}
                   {overflow > 0 ? (
@@ -468,11 +616,55 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   gridStatus: {
-    width: 84,
+    width: 72,
     color: colors.text,
     fontSize: 11,
     fontWeight: '600',
     textAlign: 'right',
+  },
+  matchChevron: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  overrideRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'flex-end',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingBottom: 10,
+  },
+  scoreField: {
+    width: 64,
+    gap: 4,
+  },
+  scoreLabel: {
+    color: colors.textMuted,
+    fontSize: 11,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  scoreInput: {
+    width: 64,
+    backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    borderRadius: 10,
+    color: colors.text,
+    fontSize: 16,
+    fontWeight: '700',
+    textAlign: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    minHeight: 40,
+  },
+  colon: {
+    color: colors.textMuted,
+    fontSize: 16,
+    fontWeight: '700',
+    paddingBottom: 8,
   },
   emptyList: {
     color: colors.textMuted,
