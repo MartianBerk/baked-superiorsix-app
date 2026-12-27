@@ -55,9 +55,12 @@ function collapsedDate(league: MatchDataLeague): string {
   return utcDayKey(league.min_match_date);
 }
 
-function matchLine(match: AdminMatch): string {
-  const kickoff = formatKickoffDateLabels(match.match_date).full;
-  return `${match.home_team} v ${match.away_team} · ${kickoff} · ${match.status}`;
+function matchName(match: AdminMatch): string {
+  return `${match.home_team} v ${match.away_team}`;
+}
+
+function matchDate(match: AdminMatch): string {
+  return formatKickoffDateLabels(match.match_date).full;
 }
 
 /**
@@ -276,40 +279,53 @@ export function MatchDataAdminWidget() {
                   {shown.length === 0 ? (
                     <Text style={styles.emptyList}>No unfinished matches</Text>
                   ) : (
-                    shown.map((match, index) => (
-                      <View
-                        key={match.id}
-                        style={[
-                          scoreListChrome.row,
-                          index === 0 && scoreListChrome.rowFirst,
-                        ]}
-                      >
-                        <Text style={styles.matchLine}>{matchLine(match)}</Text>
+                    <View>
+                      <View style={[styles.gridRow, styles.gridHeader]}>
+                        <Text style={[styles.gridMatch, styles.gridHeaderText]}>
+                          Match
+                        </Text>
+                        <Text style={[styles.gridDate, styles.gridHeaderText]}>
+                          Date
+                        </Text>
+                        <Text style={[styles.gridStatus, styles.gridHeaderText]}>
+                          Status
+                        </Text>
                       </View>
-                    ))
+                      {shown.map((match) => (
+                        <View key={match.id} style={styles.gridRow}>
+                          <Text style={styles.gridMatch} numberOfLines={2}>
+                            {matchName(match)}
+                          </Text>
+                          <Text style={styles.gridDate}>{matchDate(match)}</Text>
+                          <Text style={styles.gridStatus}>{match.status}</Text>
+                        </View>
+                      ))}
+                    </View>
                   )}
                   {overflow > 0 ? (
                     <Text style={styles.overflow}>+{overflow}</Text>
                   ) : null}
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Sync Match Data ${league.code}`}
-                    disabled={syncDisabled}
-                    onPress={() => {
-                      void onSync(league);
-                    }}
-                    style={({ pressed }) => [
-                      styles.button,
-                      syncDisabled && styles.buttonDisabled,
-                      pressed && !syncDisabled && styles.pressed,
-                    ]}
-                  >
-                    {busyLeague === league.code ? (
-                      <ActivityIndicator color={colors.text} />
-                    ) : (
-                      <Text style={styles.buttonText}>Sync Match Data</Text>
-                    )}
-                  </Pressable>
+                  <View style={styles.buttonRow}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Sync Match Data ${league.code}`}
+                      disabled={syncDisabled}
+                      onPress={() => {
+                        void onSync(league);
+                      }}
+                      style={({ pressed }) => [
+                        styles.button,
+                        syncDisabled && styles.buttonDisabled,
+                        pressed && !syncDisabled && styles.pressed,
+                      ]}
+                    >
+                      {busyLeague === league.code ? (
+                        <ActivityIndicator size="small" color={colors.text} />
+                      ) : (
+                        <Text style={styles.buttonText}>Sync Match Data</Text>
+                      )}
+                    </Pressable>
+                  </View>
                 </View>
               ) : null}
             </View>
@@ -317,26 +333,27 @@ export function MatchDataAdminWidget() {
         })}
 
         {roundLive ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Finish Round"
-            disabled={finishBusy || busyLeague != null}
-            onPress={() => {
-              void onFinishRound();
-            }}
-            style={({ pressed }) => [
-              styles.button,
-              styles.finishButton,
-              (finishBusy || busyLeague != null) && styles.buttonDisabled,
-              pressed && !finishBusy && busyLeague == null && styles.pressed,
-            ]}
-          >
-            {finishBusy ? (
-              <ActivityIndicator color={colors.text} />
-            ) : (
-              <Text style={styles.buttonText}>Finish Round</Text>
-            )}
-          </Pressable>
+          <View style={[styles.buttonRow, styles.finishRow]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Finish Round"
+              disabled={finishBusy || busyLeague != null}
+              onPress={() => {
+                void onFinishRound();
+              }}
+              style={({ pressed }) => [
+                styles.button,
+                (finishBusy || busyLeague != null) && styles.buttonDisabled,
+                pressed && !finishBusy && busyLeague == null && styles.pressed,
+              ]}
+            >
+              {finishBusy ? (
+                <ActivityIndicator size="small" color={colors.text} />
+              ) : (
+                <Text style={styles.buttonText}>Finish Round</Text>
+              )}
+            </Pressable>
+          </View>
         ) : null}
       </View>
     </ScrollView>
@@ -418,12 +435,44 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  matchLine: {
+  gridRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  gridHeader: {
+    paddingVertical: 4,
+  },
+  gridHeaderText: {
+    color: colors.textMuted,
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  gridMatch: {
+    flex: 1,
+    minWidth: 0,
     color: colors.text,
     fontSize: 12,
     fontWeight: '600',
     lineHeight: 16,
-    flex: 1,
+  },
+  gridDate: {
+    width: 108,
+    color: colors.text,
+    fontSize: 11,
+    fontWeight: '600',
+    textAlign: 'right',
+  },
+  gridStatus: {
+    width: 84,
+    color: colors.text,
+    fontSize: 11,
+    fontWeight: '600',
+    textAlign: 'right',
   },
   emptyList: {
     color: colors.textMuted,
@@ -439,27 +488,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingBottom: 4,
   },
+  buttonRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    paddingHorizontal: 12,
+    paddingTop: 8,
+    paddingBottom: 12,
+  },
+  finishRow: {
+    paddingHorizontal: 0,
+    paddingBottom: 0,
+  },
   button: {
-    marginHorizontal: 12,
-    marginTop: 8,
-    marginBottom: 12,
-    backgroundColor: colors.accent,
+    minWidth: 88,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
     borderRadius: 12,
-    paddingVertical: 14,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 48,
-  },
-  finishButton: {
-    marginHorizontal: 0,
-    marginTop: 8,
   },
   buttonDisabled: {
     opacity: 0.4,
   },
   buttonText: {
     color: colors.text,
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
   },
   pressed: {
