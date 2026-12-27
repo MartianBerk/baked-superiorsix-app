@@ -12,6 +12,7 @@ import {
 import { SvgXml } from 'react-native-svg';
 
 import {
+  cancelMatchDataMatch,
   finishMatchDataMatch,
   finishRoundMatchData,
   getLiveScores,
@@ -204,6 +205,25 @@ export function MatchDataAdminWidget() {
     }
   };
 
+  const onCancelMatch = async (match: AdminMatch) => {
+    if (!token || overrideBusy) {
+      return;
+    }
+    setOverrideBusy(true);
+    setError(null);
+    setNote(null);
+    try {
+      const updated = await cancelMatchDataMatch(token, match.id);
+      setNote(`${updated.home_team} v ${updated.away_team} cancelled.`);
+      setExpandedMatchId(null);
+      await load('refresh');
+    } catch (err) {
+      setError(formatApiError(err, 'Could not cancel match.'));
+    } finally {
+      setOverrideBusy(false);
+    }
+  };
+
   const onFinishRound = async () => {
     if (!token || !roundLive || finishBusy || busyLeague) {
       return;
@@ -385,6 +405,21 @@ export function MatchDataAdminWidget() {
                             </View>
                             {openMatch ? (
                               <View style={styles.overrideRow}>
+                                <Pressable
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`Cancel ${matchName(match)}`}
+                                  disabled={overrideBusy}
+                                  onPress={() => {
+                                    void onCancelMatch(match);
+                                  }}
+                                  style={({ pressed }) => [
+                                    styles.button,
+                                    overrideBusy && styles.buttonDisabled,
+                                    pressed && !overrideBusy && styles.pressed,
+                                  ]}
+                                >
+                                  <Text style={styles.buttonText}>Cancel</Text>
+                                </Pressable>
                                 <View style={styles.scoreField}>
                                   <Text style={styles.scoreLabel}>Home</Text>
                                   <TextInput

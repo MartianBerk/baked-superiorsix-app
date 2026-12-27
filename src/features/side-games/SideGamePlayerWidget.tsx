@@ -75,7 +75,8 @@ function teamColumnWidthFor(matches: SideGameMatch[]): number {
     maxChars = Math.max(
       maxChars,
       match.home_team.length,
-      match.away_team.length + (match.status === 'POSTPONED' ? 4 : 0),
+      match.away_team.length +
+        (match.status === 'POSTPONED' || match.status === 'CANCELLED' ? 4 : 0),
     );
   }
   return Math.min(160, Math.max(72, Math.ceil(maxChars * 7.2)));
@@ -232,7 +233,10 @@ export function SideGamePlayerWidget({ kind }: Props) {
 
   /** All pickable fixtures across every date (denominator for under-header n/X). */
   const pickableMatches = useMemo(
-    () => matches.filter((m) => m.status !== 'POSTPONED'),
+    () =>
+      matches.filter(
+        (m) => m.status !== 'POSTPONED' && m.status !== 'CANCELLED',
+      ),
     [matches],
   );
 

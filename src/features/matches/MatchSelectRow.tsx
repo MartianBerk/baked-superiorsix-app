@@ -4,7 +4,11 @@ import { SvgXml } from 'react-native-svg';
 
 import type { AdminMatch } from '@/api/superiorsix';
 import { SelectionToggleIcon } from '@/components/icons/SelectionToggleIcon';
-import { isPostponedStatus } from '@/features/scores/liveScoreDisplay';
+import {
+  fixtureStatusMark,
+  isCancelledStatus,
+  isPostponedStatus,
+} from '@/features/scores/liveScoreDisplay';
 import { colors } from '@/theme';
 
 import { DifficultyPips } from './DifficultyPips';
@@ -48,10 +52,12 @@ export function MatchSelectRow({
   const [expanded, setExpanded] = useState(false);
   const selected = match.use_match;
   const postponed = isPostponedStatus(match.status);
+  const cancelled = isCancelledStatus(match.status);
+  const statusMark = fixtureStatusMark(match.status);
   const showScoreOverride =
     scoreOverride != null && canOverrideMatchScore(match.match_date);
-  /** Cannot add postponed fixtures; drop remains available if already selected. */
-  const selectionLocked = postponed && !selected;
+  /** Cannot add postponed or cancelled fixtures; drop remains available if already selected. */
+  const selectionLocked = (postponed || cancelled) && !selected;
   const toggleDisabled = busy || disabled || selectionLocked;
   const chevron = (expanded ? CHEVRON_UP : CHEVRON_DOWN).replaceAll(
     'CURRENT',
@@ -84,8 +90,8 @@ export function MatchSelectRow({
           </Text>
           <Text style={teamStyle} numberOfLines={1}>
             {match.away_team}
-            {postponed ? (
-              <Text style={styles.postponedMark}> (P)</Text>
+            {statusMark ? (
+              <Text style={styles.postponedMark}>{statusMark}</Text>
             ) : null}
           </Text>
         </View>

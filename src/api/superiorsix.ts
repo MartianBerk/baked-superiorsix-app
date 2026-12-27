@@ -1209,7 +1209,7 @@ export type MatchDataFinishRoundResult = {
 };
 
 /**
- * `GET /admin/matchdata` — unfinished (`status !== FINISHED`) fixtures per
+ * `GET /admin/matchdata` — unfinished (not FINISHED or CANCELLED) fixtures per
  * extractor league. Admin only. `/admin/listmatches` is date-range capped.
  */
 export async function listMatchData(token: string): Promise<MatchDataLeague[]> {
@@ -1283,6 +1283,30 @@ export async function finishMatchDataMatch(
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(scores),
+      },
+    );
+  } catch {
+    throw gameUnreachable();
+  }
+  return readApiJson<AdminMatch>(response);
+}
+
+/**
+ * `POST /admin/matchdata/matches/{id}/cancel` — cancel an unfinished Match Data
+ * fixture. Admin only. Sets closing status CANCELLED.
+ */
+export async function cancelMatchDataMatch(
+  token: string,
+  matchId: number,
+): Promise<AdminMatch> {
+  let response: Response;
+  try {
+    response = await apiFetch(
+      'game',
+      `/admin/matchdata/matches/${matchId}/cancel`,
+      {
+        token,
+        method: 'POST',
       },
     );
   } catch {

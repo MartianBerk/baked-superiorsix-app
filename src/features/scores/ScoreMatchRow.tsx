@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { LiveMatch, PredictionChoice } from '@/api/superiorsix';
 import { colors } from '@/theme';
 
+import { fixtureStatusMark } from './liveScoreDisplay';
 import { PickOutcomeBadge } from './PickOutcomeBadge';
 import { isPickCurrentlyCorrect, PICK_BADGE_LABEL } from './pickOutcome';
 import { scoreListChrome } from './scoreListChrome';
@@ -20,7 +21,7 @@ type Props = {
  * Green when the pick matches the live scoreline (shared D-after-kickoff rule).
  */
 export function ScoreMatchRow({ match, prediction, now = new Date() }: Props) {
-  const postponed = match.status === 'POSTPONED';
+  const statusMark = fixtureStatusMark(match.status);
   const pickCorrect = isPickCurrentlyCorrect(prediction, match, now);
 
   return (
@@ -57,7 +58,7 @@ export function ScoreMatchRow({ match, prediction, now = new Date() }: Props) {
         numberOfLines={1}
       >
         {match.away_team}
-        {postponed ? ' (P)' : ''}
+        {statusMark}
       </Text>
     </View>
   );

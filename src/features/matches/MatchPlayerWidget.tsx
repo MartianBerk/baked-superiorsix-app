@@ -31,7 +31,10 @@ import {
 } from '@/components/shell/playerRoundStatus';
 import { useRoundStatus } from '@/components/shell/RoundStatusContext';
 import { KickoffDateDisplay } from '@/features/scores/KickoffDateDisplay';
-import { isPostponedStatus } from '@/features/scores/liveScoreDisplay';
+import {
+  isCancelledStatus,
+  isPostponedStatus,
+} from '@/features/scores/liveScoreDisplay';
 import { colors } from '@/theme';
 
 import { scoreListChrome } from '@/features/scores/scoreListChrome';
@@ -560,11 +563,17 @@ export function MatchPlayerWidget() {
       if (draft[match.id] === choice) {
         return;
       }
-      if (subroundLocked || isPostponedStatus(match.status)) {
+      if (
+        subroundLocked ||
+        isPostponedStatus(match.status) ||
+        isCancelledStatus(match.status)
+      ) {
         setRowError(
-          isPostponedStatus(match.status)
-            ? 'This match is postponed.'
-            : 'Past cutoff for this subround\'s predictions.',
+          isCancelledStatus(match.status)
+            ? 'This match is cancelled.'
+            : isPostponedStatus(match.status)
+              ? 'This match is postponed.'
+              : 'Past cutoff for this subround\'s predictions.',
         );
         return;
       }

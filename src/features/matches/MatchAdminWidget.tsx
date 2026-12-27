@@ -29,7 +29,10 @@ import { ApiError } from '@/api/errors';
 import { useAuth } from '@/auth';
 import { useRoundStatus } from '@/components/shell/RoundStatusContext';
 import { LoginForm } from '@/features/auth/LoginForm';
-import { isPostponedStatus } from '@/features/scores/liveScoreDisplay';
+import {
+  isCancelledStatus,
+  isPostponedStatus,
+} from '@/features/scores/liveScoreDisplay';
 import { colors } from '@/theme';
 
 import { DateScrubber } from './DateScrubber';
@@ -578,9 +581,13 @@ export function MatchAdminWidget() {
           queueMicrotask(() => setError(null));
           return dropFromSlots(prev, match.id);
         }
-        if (isPostponedStatus(match.status)) {
+        if (isPostponedStatus(match.status) || isCancelledStatus(match.status)) {
           queueMicrotask(() =>
-            setError('Postponed matches cannot be added to the slate.'),
+            setError(
+              isCancelledStatus(match.status)
+                ? 'Cancelled matches cannot be added to the slate.'
+                : 'Postponed matches cannot be added to the slate.',
+            ),
           );
           return prev;
         }
@@ -615,10 +622,13 @@ export function MatchAdminWidget() {
       const payload = selectionsFromSlots(draftSlots);
       const postponedPick = payload.find((item) => {
         const match = byId.get(item.id);
-        return match != null && isPostponedStatus(match.status);
+        return (
+          match != null &&
+          (isPostponedStatus(match.status) || isCancelledStatus(match.status))
+        );
       });
       if (postponedPick != null) {
-        setError('Drop postponed matches before submitting the slate.');
+        setError('Drop postponed or cancelled matches before submitting the slate.');
         setSubmitting(false);
         return;
       }

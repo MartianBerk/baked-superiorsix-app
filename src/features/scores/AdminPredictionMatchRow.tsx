@@ -4,7 +4,11 @@ import type { LiveMatch, PredictionChoice } from '@/api/superiorsix';
 import { PredictionPicker } from '@/features/matches/PredictionPicker';
 import { colors } from '@/theme';
 
-import { isPostponedStatus } from './liveScoreDisplay';
+import {
+  fixtureStatusMark,
+  isCancelledStatus,
+  isPostponedStatus,
+} from './liveScoreDisplay';
 
 type Props = {
   match: LiveMatch;
@@ -27,7 +31,9 @@ export function AdminPredictionMatchRow({
   onSelect,
 }: Props) {
   const postponed = isPostponedStatus(match.status);
-  const locked = disabled || postponed;
+  const cancelled = isCancelledStatus(match.status);
+  const locked = disabled || postponed || cancelled;
+  const statusMark = fixtureStatusMark(match.status);
   const fixtureLabel = `${match.home_team} vs ${match.away_team}`;
 
   return (
@@ -40,15 +46,15 @@ export function AdminPredictionMatchRow({
         selection={prediction}
         busy={busy}
         disabled={locked}
-        postponed={postponed}
+        postponed={postponed || cancelled}
         fixtureLabel={fixtureLabel}
         selectedGreen
         onSelect={onSelect}
       />
       <Text style={[styles.team, styles.teamAway]} numberOfLines={2}>
         {match.away_team}
-        {postponed ? (
-          <Text style={styles.postponedMark}> (P)</Text>
+        {statusMark ? (
+          <Text style={styles.postponedMark}>{statusMark}</Text>
         ) : null}
       </Text>
     </View>

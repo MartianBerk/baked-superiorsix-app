@@ -76,6 +76,8 @@ export function SideGameMatchRow({
   isFirst = false,
 }: Props) {
   const postponed = match.status === 'POSTPONED';
+  const cancelled = match.status === 'CANCELLED';
+  const statusMark = postponed ? ' (P)' : cancelled ? ' (C)' : '';
   const knockout = isKnockoutMatchday(match.matchday);
   const correct = pickCorrect(prediction, match);
 
@@ -113,7 +115,7 @@ export function SideGameMatchRow({
         </Text>
         <Text style={scoreListChrome.team} numberOfLines={1}>
           {match.away_team}
-          {postponed ? ' (P)' : ''}
+          {statusMark}
         </Text>
       </View>
       <View style={styles.mid}>
