@@ -2092,6 +2092,7 @@ export type PlayerBalance = {
   email: string | null;
   paid: boolean;
   owed_pence: number;
+  bank_pence: number;
   buy_in_pence: number;
 };
 
@@ -2106,6 +2107,7 @@ export type PlayerOwnBalance = {
   round_id: number | null;
   buy_in_pence: number;
   owed_pence: number;
+  bank_pence: number;
   paid: boolean;
   first_kickoff: string | null;
   owe_notice: boolean;
@@ -2123,11 +2125,12 @@ function normalizePlayerBalance(raw: Record<string, unknown>): PlayerBalance | n
     email: typeof raw.email === 'string' ? raw.email : null,
     paid: raw.paid === true,
     owed_pence: asFiniteNumber(raw.owed_pence) ?? 0,
+    bank_pence: asFiniteNumber(raw.bank_pence) ?? 0,
     buy_in_pence: asFiniteNumber(raw.buy_in_pence) ?? 0,
   };
 }
 
-/** Admin `GET /admin/listbalances` — current-round owed / paid per rostered player. */
+/** Admin `GET /admin/listbalances` — cumulative owed / bank / paid per rostered player. */
 export async function listBalances(token: string): Promise<RoundBalances> {
   let response: Response;
   try {
@@ -2149,11 +2152,11 @@ export async function listBalances(token: string): Promise<RoundBalances> {
   };
 }
 
-/** Admin `POST /admin/setbalancepaid` — mark paid or unpaid for the current round. */
+/** Admin `POST /admin/setbalancepaid` — record a payment in pence. */
 export async function setBalancePaid(
   token: string,
   authId: string,
-  paid: boolean,
+  amountPence: number,
 ): Promise<PlayerBalance> {
   let response: Response;
   try {
@@ -2161,7 +2164,7 @@ export async function setBalancePaid(
       token,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ auth_id: authId, paid }),
+      body: JSON.stringify({ auth_id: authId, amount_pence: amountPence }),
     });
   } catch {
     throw gameUnreachable();
@@ -2187,6 +2190,7 @@ export async function getOwnBalance(token: string): Promise<PlayerOwnBalance> {
     round_id: asFiniteNumber(body?.round_id),
     buy_in_pence: asFiniteNumber(body?.buy_in_pence) ?? 0,
     owed_pence: asFiniteNumber(body?.owed_pence) ?? 0,
+    bank_pence: asFiniteNumber(body?.bank_pence) ?? 0,
     paid: body?.paid === true,
     first_kickoff:
       typeof body?.first_kickoff === 'string' ? body.first_kickoff : null,

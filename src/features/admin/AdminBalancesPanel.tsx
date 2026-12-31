@@ -4,6 +4,7 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 
@@ -26,12 +27,45 @@ function playerLabel(row: PlayerBalance): string {
   return base || row.email || row.auth_id;
 }
 
-function formatOwed(pence: number): string {
+function formatPounds(pence: number): string {
   return formatPrizePounds(pence) || '£0';
 }
 
+function defaultAmountPounds(owedPence: number): string {
+  if (owedPence <= 0) {
+    return '0';
+  }
+  const pounds = owedPence / 100;
+  return Number.isInteger(pounds) ? String(pounds) : pounds.toFixed(2);
+}
+
+function parsePoundsToPence(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return null;
+  }
+  const value = Number(trimmed);
+  if (!Number.isFinite(value) || value <= 0) {
+    return null;
+  }
+  return Math.round(value * 100);
+}
+
+function rowMeta(row: PlayerBalance): string {
+  const parts: string[] = [];
+  if (row.owed_pence > 0) {
+    parts.push(`Owes ${formatPounds(row.owed_pence)}`);
+  } else {
+    parts.push('Paid');
+  }
+  if (row.bank_pence > 0) {
+    parts.push(`bank ${formatPounds(row.bank_pence)}`);
+  }
+  return parts.join(' · ');
+}
+
 /**
- * Admin users Balances: current-round buy-in owed / paid, with paid toggle.
+ * Admin users Balances: cumulative buy-in owed, with an amount widget on Mark paid.
  */
 export function AdminBalancesPanel() {
   const { token } = useAuth();
@@ -41,6 +75,8 @@ export function AdminBalancesPanel() {
   const [roundId, setRoundId] = useState<number | null>(null);
   const [rows, setRows] = useState<PlayerBalance[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [payingId, setPayingId] = useState<string | null>(null);
+  const [amountText, setAmountText] = useState('');
 
   const refresh = useCallback(async () => {
     if (!token) {
@@ -64,19 +100,37 @@ export function AdminBalancesPanel() {
     void refresh();
   }, [refresh]);
 
-  const onTogglePaid = async (row: PlayerBalance) => {
+  const openPayment = (row: PlayerBalance) => {
+    setPayingId(row.auth_id);
+    setAmountText(defaultAmountPounds(row.owed_pence));
+    setError(null);
+  };
+
+  const cancelPayment = () => {
+    setPayingId(null);
+    setAmountText('');
+  };
+
+  const savePayment = async (row: PlayerBalance) => {
     if (!token || busyId) {
+      return;
+    }
+    const amountPence = parsePoundsToPence(amountText);
+    if (amountPence == null) {
+      setError('Enter a payment amount greater than zero.');
       return;
     }
     setBusyId(row.auth_id);
     setError(null);
     try {
-      const updated = await setBalancePaid(token, row.auth_id, !row.paid);
+      const updated = await setBalancePaid(token, row.auth_id, amountPence);
       setRows((prev) =>
         prev.map((item) => (item.auth_id === updated.auth_id ? updated : item)),
       );
+      setPayingId(null);
+      setAmountText('');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not update paid state.');
+      setError(err instanceof ApiError ? err.message : 'Could not record payment.');
     } finally {
       setBusyId(null);
     }
@@ -88,7 +142,7 @@ export function AdminBalancesPanel() {
         <Text style={styles.lede}>
           {roundId == null
             ? 'No round in progress.'
-            : `Buy-in ${formatOwed(buyInPence)} per player`}
+            : `Buy-in ${formatPounds(buyInPence)} per player each week`}
         </Text>
         <Pressable
           accessibilityRole="button"
@@ -109,6 +163,7 @@ export function AdminBalancesPanel() {
       ) : null}
       {rows.map((row) => {
         const busy = busyId === row.auth_id;
+        const paying = payingId === row.auth_id;
         return (
           <View key={row.auth_id} style={scoreListChrome.sectionCard}>
             <View style={styles.row}>
@@ -116,38 +171,80 @@ export function AdminBalancesPanel() {
                 <Text style={styles.name} numberOfLines={2}>
                   {playerLabel(row)}
                 </Text>
-                <Text style={styles.meta}>
-                  {row.paid
-                    ? 'Paid'
-                    : `Owes ${formatOwed(row.owed_pence)}`}
-                </Text>
+                <Text style={styles.meta}>{rowMeta(row)}</Text>
               </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  row.paid
-                    ? `Mark ${playerLabel(row)} unpaid`
-                    : `Mark ${playerLabel(row)} paid`
-                }
-                disabled={busyId != null}
-                onPress={() => {
-                  void onTogglePaid(row);
-                }}
-                style={({ pressed }) => [
-                  styles.button,
-                  (pressed || busy) && styles.pressed,
-                  busyId != null && styles.buttonDisabled,
-                ]}
-              >
-                {busy ? (
-                  <ActivityIndicator color={colors.text} />
-                ) : (
-                  <Text style={styles.buttonText}>
-                    {row.paid ? 'Mark unpaid' : 'Mark paid'}
-                  </Text>
-                )}
-              </Pressable>
+              {paying ? null : (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Mark ${playerLabel(row)} paid`}
+                  disabled={busyId != null}
+                  onPress={() => {
+                    openPayment(row);
+                  }}
+                  style={({ pressed }) => [
+                    styles.button,
+                    (pressed || busy) && styles.pressed,
+                    busyId != null && styles.buttonDisabled,
+                  ]}
+                >
+                  {busy ? (
+                    <ActivityIndicator color={colors.text} />
+                  ) : (
+                    <Text style={styles.buttonText}>Mark paid</Text>
+                  )}
+                </Pressable>
+              )}
             </View>
+            {paying ? (
+              <View style={styles.widget}>
+                <Text style={styles.widgetLabel}>Amount (£)</Text>
+                <TextInput
+                  style={styles.input}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  keyboardType="decimal-pad"
+                  editable={busyId == null}
+                  value={amountText}
+                  onChangeText={setAmountText}
+                  placeholder={defaultAmountPounds(row.owed_pence)}
+                  placeholderTextColor={colors.textMuted}
+                  accessibilityLabel={`Payment amount for ${playerLabel(row)}`}
+                />
+                <View style={styles.widgetActions}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Cancel payment for ${playerLabel(row)}`}
+                    disabled={busyId != null}
+                    onPress={cancelPayment}
+                    style={({ pressed }) => [
+                      styles.secondaryButton,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <Text style={styles.secondaryButtonText}>Cancel</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Save payment for ${playerLabel(row)}`}
+                    disabled={busyId != null}
+                    onPress={() => {
+                      void savePayment(row);
+                    }}
+                    style={({ pressed }) => [
+                      styles.button,
+                      (pressed || busy) && styles.pressed,
+                      busyId != null && styles.buttonDisabled,
+                    ]}
+                  >
+                    {busy ? (
+                      <ActivityIndicator color={colors.text} />
+                    ) : (
+                      <Text style={styles.buttonText}>Save</Text>
+                    )}
+                  </Pressable>
+                </View>
+              </View>
+            ) : null}
           </View>
         );
       })}
@@ -213,6 +310,31 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
   },
+  widget: {
+    paddingHorizontal: 12,
+    paddingBottom: 10,
+    gap: 8,
+    backgroundColor: colors.menuBar,
+  },
+  widgetLabel: {
+    color: colors.textMuted,
+    fontSize: 12,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    color: colors.text,
+    fontSize: 14,
+    maxWidth: 160,
+  },
+  widgetActions: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+  },
   button: {
     backgroundColor: colors.fab,
     borderRadius: 10,
@@ -220,6 +342,18 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     minWidth: 108,
     alignItems: 'center',
+  },
+  secondaryButton: {
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    minWidth: 80,
+    alignItems: 'center',
+  },
+  secondaryButtonText: {
+    color: colors.textMuted,
+    fontSize: 13,
+    fontWeight: '600',
   },
   buttonDisabled: {
     opacity: 0.6,
