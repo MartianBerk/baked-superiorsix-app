@@ -12,6 +12,7 @@ import { useUserTabMode } from '@/features/auth/UserTabModeContext';
 import { SCRUBBER_ROW_TAIL_GAP } from '@/features/matches/scrubberChrome';
 import { colors } from '@/theme';
 
+import { AdminBalancesPanel } from './AdminBalancesPanel';
 import { AdminInviteForm } from './AdminInviteForm';
 import { LoginForm } from '../auth/LoginForm';
 import {
@@ -22,7 +23,7 @@ import {
 const ADMIN_ROLE = 'admin';
 
 /**
- * Admin experience body (invite/roster). Rendered inside the user tab when
+ * Admin experience body (invite/roster/balances). Rendered inside the user tab when
  * mode is admin — does not navigate away from the Super Six shell.
  */
 export function AdminWidget() {
@@ -77,7 +78,11 @@ export function AdminWidget() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.panelWrap}>
-          <AdminInviteForm panel={view} />
+          {view === 'balances' ? (
+            <AdminBalancesPanel />
+          ) : (
+            <AdminInviteForm panel={view} />
+          )}
         </View>
       </ScrollView>
     </View>

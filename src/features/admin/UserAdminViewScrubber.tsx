@@ -6,9 +6,9 @@ import { ScrubberSlidingText } from '@/features/matches/ScrubberSlidingText';
 import { scrubberChrome } from '@/features/matches/scrubberChrome';
 import type { ScrubDirection } from '@/features/matches/scrubberSlide';
 
-export type UserAdminViewMode = 'invite' | 'roster';
+export type UserAdminViewMode = 'invite' | 'roster' | 'balances';
 
-const VIEWS: UserAdminViewMode[] = ['invite', 'roster'];
+const VIEWS: UserAdminViewMode[] = ['invite', 'roster', 'balances'];
 
 type Props = {
   mode: UserAdminViewMode;
@@ -16,11 +16,17 @@ type Props = {
 };
 
 function labelFor(mode: UserAdminViewMode): string {
-  return mode === 'invite' ? 'Invite' : 'Roster';
+  if (mode === 'invite') {
+    return 'Invite';
+  }
+  if (mode === 'roster') {
+    return 'Roster';
+  }
+  return 'Balances';
 }
 
 /**
- * Profile admin scrubber: Invite ↔ Roster (mini labels + slide centre text).
+ * Profile admin scrubber: Invite ↔ Roster ↔ Balances (mini labels + slide centre text).
  */
 export function UserAdminViewScrubber({ mode, onChange }: Props) {
   const [direction, setDirection] = useState<ScrubDirection | null>(null);
@@ -39,7 +45,7 @@ export function UserAdminViewScrubber({ mode, onChange }: Props) {
     >
       <ScrubberSidePreview
         label={leftLabel}
-        accessibilityLabel="Show Invite"
+        accessibilityLabel={leftLabel ? `Show ${leftLabel}` : 'Show previous'}
         disabled={!canLeft}
         direction={direction}
         density="medium"
@@ -58,7 +64,7 @@ export function UserAdminViewScrubber({ mode, onChange }: Props) {
 
       <ScrubberSidePreview
         label={rightLabel}
-        accessibilityLabel="Show Roster"
+        accessibilityLabel={rightLabel ? `Show ${rightLabel}` : 'Show next'}
         disabled={!canRight}
         direction={direction}
         density="medium"

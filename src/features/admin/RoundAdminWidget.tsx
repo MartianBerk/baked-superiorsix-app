@@ -14,6 +14,7 @@ import {
   addRound,
   endRound,
   getCurrentRound,
+  listBalances,
   listPlayers,
   type PlayerProfile,
   type RoundInfo,
@@ -99,6 +100,7 @@ export function RoundAdminWidget() {
   const [stakePounds, setStakePounds] = useState('2');
   /** Selected winner auth_ids (SS-15 endround body). */
   const [selectedWinnerIds, setSelectedWinnerIds] = useState<string[]>([]);
+  const [balancesSettled, setBalancesSettled] = useState(true);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -136,12 +138,14 @@ export function RoundAdminWidget() {
       }
       setError(null);
       try {
-        const [current, roster] = await Promise.all([
+        const [current, roster, balances] = await Promise.all([
           getCurrentRound(token),
           listPlayers(token, true),
+          listBalances(token),
         ]);
         setRound(current);
         setPlayers(roster);
+        setBalancesSettled(current == null || balances.settled);
         if (current == null) {
           setStartDate(utcDayKey(new Date()));
           setSelectedWinnerIds([]);
@@ -274,6 +278,10 @@ export function RoundAdminWidget() {
     }
     if (selectedWinnerIds.length === 0) {
       setError('Select at least one winner.');
+      return;
+    }
+    if (!balancesSettled) {
+      setError('The round cannot close until balances are settled.');
       return;
     }
 
@@ -504,6 +512,12 @@ export function RoundAdminWidget() {
               accessibilityLabel="Round end date"
             />
 
+            {!balancesSettled ? (
+              <Text style={styles.error}>
+                The round cannot close until balances are settled.
+              </Text>
+            ) : null}
+
             <Text style={styles.label}>Winners</Text>
             {activePlayers.length === 0 ? (
               <Text style={styles.emptyList}>
@@ -546,7 +560,8 @@ export function RoundAdminWidget() {
               disabled={
                 busy ||
                 pendingConfirm != null ||
-                selectedWinnerIds.length === 0
+                selectedWinnerIds.length === 0 ||
+                !balancesSettled
               }
               onPress={requestClose}
               style={({ pressed }) => [
@@ -554,12 +569,14 @@ export function RoundAdminWidget() {
                 styles.buttonDanger,
                 (busy ||
                   pendingConfirm != null ||
-                  selectedWinnerIds.length === 0) &&
+                  selectedWinnerIds.length === 0 ||
+                  !balancesSettled) &&
                   styles.buttonDisabled,
                 pressed &&
                   !busy &&
                   pendingConfirm == null &&
                   selectedWinnerIds.length > 0 &&
+                  balancesSettled &&
                   styles.pressed,
               ]}
             >
