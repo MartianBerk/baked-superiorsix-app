@@ -6,7 +6,7 @@ import { useAuth } from '@/auth';
 import {
   formatOweBannerLine,
   OWE_BANNER_CYCLE_MS,
-  oweBannerWindowOpen,
+  oweBannerEligible,
 } from './oweBanner';
 
 type OweBannerState = {
@@ -16,13 +16,17 @@ type OweBannerState = {
 
 /**
  * Logged-in player owe notice for the pot banner.
- * Cycles with the pot notice every 30s while the 24h pre-kickoff window is open.
+ * Current-week-only debt shows from 24 hours before kickoff, and after
+ * kickoff while still unpaid. Rolled-over debt still shows more than
+ * 24 hours before kickoff. Cycles with the pot notice every 30s when
+ * both messages exist.
  */
 export function useOweBanner(potLine: string | null): OweBannerState {
   const { isAuthenticated, token, roles } = useAuth();
   const isPlayer = roles.includes('player');
   const [owedPence, setOwedPence] = useState(0);
   const [paid, setPaid] = useState(true);
+  const [rolledOver, setRolledOver] = useState(false);
   const [firstKickoff, setFirstKickoff] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [cycleOwe, setCycleOwe] = useState(false);
@@ -31,6 +35,7 @@ export function useOweBanner(potLine: string | null): OweBannerState {
     if (!isAuthenticated || !token || !isPlayer) {
       setOwedPence(0);
       setPaid(true);
+      setRolledOver(false);
       setFirstKickoff(null);
       return;
     }
@@ -43,11 +48,13 @@ export function useOweBanner(potLine: string | null): OweBannerState {
         }
         setOwedPence(row.owed_pence);
         setPaid(row.paid);
+        setRolledOver(row.rolled_over);
         setFirstKickoff(row.first_kickoff);
       } catch {
         if (!cancelled) {
           setOwedPence(0);
           setPaid(true);
+          setRolledOver(false);
           setFirstKickoff(null);
         }
       }
@@ -64,8 +71,14 @@ export function useOweBanner(potLine: string | null): OweBannerState {
 
   const oweLine =
     isAuthenticated && !paid ? formatOweBannerLine(owedPence) : null;
-  const windowOpen = oweBannerWindowOpen(firstKickoff, nowMs);
-  const eligible = oweLine != null && windowOpen;
+  const eligible =
+    oweLine != null &&
+    oweBannerEligible({
+      owedPence,
+      rolledOver,
+      firstKickoffIso: firstKickoff,
+      nowMs,
+    });
 
   useEffect(() => {
     setCycleOwe(false);
@@ -83,7 +96,7 @@ export function useOweBanner(potLine: string | null): OweBannerState {
       clearInterval(tick);
       clearInterval(clock);
     };
-  }, [eligible, firstKickoff, owedPence, paid]);
+  }, [eligible, firstKickoff, owedPence, paid, rolledOver]);
 
   if (!eligible || oweLine == null) {
     return { line: null, showOwe: false };

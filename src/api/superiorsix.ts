@@ -2113,6 +2113,7 @@ export type PlayerOwnBalance = {
   paid: boolean;
   first_kickoff: string | null;
   owe_notice: boolean;
+  rolled_over: boolean;
 };
 
 function normalizePlayerBalance(raw: Record<string, unknown>): PlayerBalance | null {
@@ -2199,6 +2200,7 @@ export async function getOwnBalance(token: string): Promise<PlayerOwnBalance> {
     first_kickoff:
       typeof body?.first_kickoff === 'string' ? body.first_kickoff : null,
     owe_notice: body?.owe_notice === true,
+    rolled_over: body?.rolled_over === true,
   };
 }
 
