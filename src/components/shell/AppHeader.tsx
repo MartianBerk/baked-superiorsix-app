@@ -22,6 +22,7 @@ import {
   formatPotBannerLine,
   formatSplitPotBannerLine,
 } from './potBanner';
+import { useOweBanner } from './useOweBanner';
 import { usePotShouldRoll } from './usePotShouldRoll';
 import { parseRoundLabel } from './weekRoll';
 import { useRoundStatus } from './RoundStatusContext';
@@ -159,11 +160,18 @@ export function AppHeader({
   const splitLeaders = perfectLine == null ? status?.splitPot : null;
   const splitLine = formatSplitPotBannerLine(splitLeaders);
   const potLine = perfectLine ?? splitLine;
+  const oweBanner = useOweBanner(
+    isAuthenticated && !hidePotBanner ? potLine : null,
+  );
+  const bannerLine =
+    oweBanner.showOwe && oweBanner.line ? oweBanner.line : potLine;
   const showPotBanner =
-    isAuthenticated && !hidePotBanner && potLine != null;
-  // Perfect → amber; picking split → primary white. No accentBright fill.
+    isAuthenticated && !hidePotBanner && bannerLine != null;
+  // Perfect → amber; picking split / owe → primary white. No accentBright fill.
   const potBannerTone =
-    perfectLine != null ? styles.potBannerTextPerfect : styles.potBannerTextSplit;
+    !oweBanner.showOwe && perfectLine != null
+      ? styles.potBannerTextPerfect
+      : styles.potBannerTextSplit;
   const festive = isDecemberFestive();
 
   return (
@@ -224,14 +232,14 @@ export function AppHeader({
           </View>
         </View>
 
-        {showPotBanner && potLine ? (
+        {showPotBanner && bannerLine ? (
           <View
             style={styles.potBanner}
             accessibilityRole="summary"
-            accessibilityLabel={potLine}
+            accessibilityLabel={bannerLine}
           >
             <Text style={[styles.potBannerText, potBannerTone]}>
-              {potLine}
+              {bannerLine}
             </Text>
           </View>
         ) : null}

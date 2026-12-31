@@ -2084,6 +2084,116 @@ export async function getStatsAggregate(opts?: {
   };
 }
 
+export type PlayerBalance = {
+  auth_id: string;
+  first_name: string;
+  last_name: string;
+  nickname: string | null;
+  email: string | null;
+  paid: boolean;
+  owed_pence: number;
+  buy_in_pence: number;
+};
+
+export type RoundBalances = {
+  round_id: number | null;
+  buy_in_pence: number;
+  first_kickoff: string | null;
+  balances: PlayerBalance[];
+};
+
+export type PlayerOwnBalance = {
+  round_id: number | null;
+  buy_in_pence: number;
+  owed_pence: number;
+  paid: boolean;
+  first_kickoff: string | null;
+  owe_notice: boolean;
+};
+
+function normalizePlayerBalance(raw: Record<string, unknown>): PlayerBalance | null {
+  if (typeof raw.auth_id !== 'string') {
+    return null;
+  }
+  return {
+    auth_id: raw.auth_id,
+    first_name: typeof raw.first_name === 'string' ? raw.first_name : '',
+    last_name: typeof raw.last_name === 'string' ? raw.last_name : '',
+    nickname: typeof raw.nickname === 'string' ? raw.nickname : null,
+    email: typeof raw.email === 'string' ? raw.email : null,
+    paid: raw.paid === true,
+    owed_pence: asFiniteNumber(raw.owed_pence) ?? 0,
+    buy_in_pence: asFiniteNumber(raw.buy_in_pence) ?? 0,
+  };
+}
+
+/** Admin `GET /admin/listbalances` — current-round owed / paid per rostered player. */
+export async function listBalances(token: string): Promise<RoundBalances> {
+  let response: Response;
+  try {
+    response = await apiFetch('game', '/admin/listbalances', { token });
+  } catch {
+    throw gameUnreachable();
+  }
+  const body = await readApiJson<Record<string, unknown>>(response);
+  const rows = Array.isArray(body?.balances) ? body.balances : [];
+  return {
+    round_id: asFiniteNumber(body?.round_id),
+    buy_in_pence: asFiniteNumber(body?.buy_in_pence) ?? 0,
+    first_kickoff:
+      typeof body?.first_kickoff === 'string' ? body.first_kickoff : null,
+    balances: rows
+      .filter((row): row is Record<string, unknown> => !!row && typeof row === 'object')
+      .map(normalizePlayerBalance)
+      .filter((row): row is PlayerBalance => row != null),
+  };
+}
+
+/** Admin `POST /admin/setbalancepaid` — mark paid or unpaid for the current round. */
+export async function setBalancePaid(
+  token: string,
+  authId: string,
+  paid: boolean,
+): Promise<PlayerBalance> {
+  let response: Response;
+  try {
+    response = await apiFetch('game', '/admin/setbalancepaid', {
+      token,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ auth_id: authId, paid }),
+    });
+  } catch {
+    throw gameUnreachable();
+  }
+  const body = await readApiJson<Record<string, unknown>>(response);
+  const row = normalizePlayerBalance(body ?? {});
+  if (row == null) {
+    throw new ApiError(response.status, 'Balance update returned no player.');
+  }
+  return row;
+}
+
+/** Player `GET /user/getbalance` — own current-round buy-in state. */
+export async function getOwnBalance(token: string): Promise<PlayerOwnBalance> {
+  let response: Response;
+  try {
+    response = await apiFetch('game', '/user/getbalance', { token });
+  } catch {
+    throw gameUnreachable();
+  }
+  const body = await readApiJson<Record<string, unknown>>(response);
+  return {
+    round_id: asFiniteNumber(body?.round_id),
+    buy_in_pence: asFiniteNumber(body?.buy_in_pence) ?? 0,
+    owed_pence: asFiniteNumber(body?.owed_pence) ?? 0,
+    paid: body?.paid === true,
+    first_kickoff:
+      typeof body?.first_kickoff === 'string' ? body.first_kickoff : null,
+    owe_notice: body?.owe_notice === true,
+  };
+}
+
 /** SS-18 `GET /stats/winners` — full closed-round winners archive. */
 export async function getStatsWinners(): Promise<HistoricRoundsResponse> {
   let response: Response;
