@@ -2092,6 +2092,7 @@ export type PlayerBalance = {
   email: string | null;
   paid: boolean;
   owed_pence: number;
+  round_owed_pence: number;
   bank_pence: number;
   buy_in_pence: number;
 };
@@ -2100,6 +2101,7 @@ export type RoundBalances = {
   round_id: number | null;
   buy_in_pence: number;
   first_kickoff: string | null;
+  settled: boolean;
   balances: PlayerBalance[];
 };
 
@@ -2125,6 +2127,7 @@ function normalizePlayerBalance(raw: Record<string, unknown>): PlayerBalance | n
     email: typeof raw.email === 'string' ? raw.email : null,
     paid: raw.paid === true,
     owed_pence: asFiniteNumber(raw.owed_pence) ?? 0,
+    round_owed_pence: asFiniteNumber(raw.round_owed_pence) ?? 0,
     bank_pence: asFiniteNumber(raw.bank_pence) ?? 0,
     buy_in_pence: asFiniteNumber(raw.buy_in_pence) ?? 0,
   };
@@ -2145,6 +2148,7 @@ export async function listBalances(token: string): Promise<RoundBalances> {
     buy_in_pence: asFiniteNumber(body?.buy_in_pence) ?? 0,
     first_kickoff:
       typeof body?.first_kickoff === 'string' ? body.first_kickoff : null,
+    settled: body?.settled === true,
     balances: rows
       .filter((row): row is Record<string, unknown> => !!row && typeof row === 'object')
       .map(normalizePlayerBalance)
