@@ -52,6 +52,25 @@ function parsePoundsToPence(raw: string): number | null {
   return Math.round(value * 100);
 }
 
+const AMOUNT_STEP_POUNDS = 2;
+
+function parseAmountPounds(raw: string): number {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return 0;
+  }
+  const value = Number(trimmed);
+  if (!Number.isFinite(value) || value < 0) {
+    return 0;
+  }
+  return value;
+}
+
+function formatAmountPounds(pounds: number): string {
+  const clamped = Math.max(0, pounds);
+  return Number.isInteger(clamped) ? String(clamped) : clamped.toFixed(2);
+}
+
 function rowMeta(row: PlayerBalance): string {
   const parts: string[] = [];
   if (row.owed_pence > 0) {
@@ -137,6 +156,15 @@ export function AdminBalancesPanel() {
     }
     setPayingId(null);
     setAmountText('');
+    setError(null);
+  };
+
+  const stepAmount = (deltaPounds: number) => {
+    if (busyId) {
+      return;
+    }
+    const next = Math.max(0, parseAmountPounds(amountText) + deltaPounds);
+    setAmountText(formatAmountPounds(next));
     setError(null);
   };
 
@@ -249,19 +277,52 @@ export function AdminBalancesPanel() {
               <Text style={styles.dialogMeta}>{rowMeta(payingRow)}</Text>
               {error ? <Text style={styles.dialogError}>{error}</Text> : null}
               <Text style={styles.widgetLabel}>Amount (£)</Text>
-              <TextInput
-                style={styles.input}
-                autoCapitalize="none"
-                autoCorrect={false}
-                autoFocus
-                keyboardType="decimal-pad"
-                editable={busyId == null}
-                value={amountText}
-                onChangeText={setAmountText}
-                placeholder={defaultAmountPounds(payingRow.owed_pence)}
-                placeholderTextColor={colors.textMuted}
-                accessibilityLabel={`Payment amount for ${playerLabel(payingRow)}`}
-              />
+              <View style={styles.amountRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Decrease payment amount for ${playerLabel(payingRow)}`}
+                  disabled={busyId != null || parseAmountPounds(amountText) <= 0}
+                  onPress={() => {
+                    stepAmount(-AMOUNT_STEP_POUNDS);
+                  }}
+                  style={({ pressed }) => [
+                    styles.stepButton,
+                    pressed && styles.pressed,
+                    (busyId != null || parseAmountPounds(amountText) <= 0) &&
+                      styles.buttonDisabled,
+                  ]}
+                >
+                  <Text style={styles.stepButtonText}>−</Text>
+                </Pressable>
+                <TextInput
+                  style={styles.input}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoFocus
+                  keyboardType="decimal-pad"
+                  editable={busyId == null}
+                  value={amountText}
+                  onChangeText={setAmountText}
+                  placeholder={defaultAmountPounds(payingRow.owed_pence)}
+                  placeholderTextColor={colors.textMuted}
+                  accessibilityLabel={`Payment amount for ${playerLabel(payingRow)}`}
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Increase payment amount for ${playerLabel(payingRow)}`}
+                  disabled={busyId != null}
+                  onPress={() => {
+                    stepAmount(AMOUNT_STEP_POUNDS);
+                  }}
+                  style={({ pressed }) => [
+                    styles.stepButton,
+                    pressed && styles.pressed,
+                    busyId != null && styles.buttonDisabled,
+                  ]}
+                >
+                  <Text style={styles.stepButtonText}>+</Text>
+                </Pressable>
+              </View>
               <View style={styles.widgetActions}>
                 <Pressable
                   accessibilityRole="button"
@@ -411,6 +472,25 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontSize: 12,
   },
+  amountRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  stepButton: {
+    backgroundColor: colors.fab,
+    borderRadius: 10,
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepButtonText: {
+    color: colors.text,
+    fontSize: 20,
+    fontWeight: '600',
+    lineHeight: 22,
+  },
   input: {
     borderWidth: 1,
     borderColor: colors.border,
@@ -419,7 +499,8 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     color: colors.text,
     fontSize: 14,
-    width: '100%',
+    width: 88,
+    textAlign: 'center',
   },
   widgetActions: {
     flexDirection: 'row',
