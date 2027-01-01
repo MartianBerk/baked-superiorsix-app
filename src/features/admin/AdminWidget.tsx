@@ -13,6 +13,7 @@ import { SCRUBBER_ROW_TAIL_GAP } from '@/features/matches/scrubberChrome';
 import { colors } from '@/theme';
 
 import { AdminBalancesPanel } from './AdminBalancesPanel';
+import { AdminChasePanel } from './AdminChasePanel';
 import { AdminInviteForm } from './AdminInviteForm';
 import { LoginForm } from '../auth/LoginForm';
 import {
@@ -23,7 +24,7 @@ import {
 const ADMIN_ROLE = 'admin';
 
 /**
- * Admin experience body (invite/roster/balances). Rendered inside the user tab when
+ * Admin experience body (invite/roster/balances/chase). Rendered inside the user tab when
  * mode is admin — does not navigate away from the Super Six shell.
  */
 export function AdminWidget() {
@@ -80,6 +81,8 @@ export function AdminWidget() {
         <View style={styles.panelWrap}>
           {view === 'balances' ? (
             <AdminBalancesPanel />
+          ) : view === 'chase' ? (
+            <AdminChasePanel />
           ) : (
             <AdminInviteForm panel={view} />
           )}
