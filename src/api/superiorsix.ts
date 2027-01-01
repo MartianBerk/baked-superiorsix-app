@@ -758,6 +758,91 @@ export async function listAdminPredictions(
   return out;
 }
 
+/** Roster player plus pick counts from `GET /admin/listpredictionsnew`. */
+export type AdminPredictionBoardPlayer = {
+  auth_id: string;
+  first_name: string;
+  last_name: string;
+  nickname: string | null;
+  prediction_count: number;
+  match_count: number;
+};
+
+/** Admin prediction board for the open (or given) subround slate. */
+export type AdminPredictionBoard = {
+  match_count: number;
+  subround_id: number | null;
+  players: AdminPredictionBoardPlayer[];
+};
+
+function normalizeAdminBoardPlayer(
+  raw: Record<string, unknown>,
+): AdminPredictionBoardPlayer | null {
+  const authRaw = raw.auth_id ?? raw.id;
+  if (authRaw == null || authRaw === '') {
+    return null;
+  }
+  return {
+    auth_id: String(authRaw),
+    first_name: typeof raw.first_name === 'string' ? raw.first_name : '',
+    last_name: typeof raw.last_name === 'string' ? raw.last_name : '',
+    nickname: typeof raw.nickname === 'string' ? raw.nickname : null,
+    prediction_count: asFiniteNumber(raw.prediction_count) ?? 0,
+    match_count: asFiniteNumber(raw.match_count) ?? 0,
+  };
+}
+
+/**
+ * `GET /admin/listpredictionsnew` — slate board with per-player
+ * `prediction_count`. Omit `subroundId` for the open-for-editing slate.
+ */
+export async function listAdminPredictionBoard(
+  token: string,
+  opts?: { subroundId?: number },
+): Promise<AdminPredictionBoard> {
+  const params = new URLSearchParams();
+  if (opts?.subroundId != null) {
+    params.set('subroundId', String(opts.subroundId));
+  }
+  const query = params.toString() ? `?${params.toString()}` : '';
+  let response: Response;
+  try {
+    response = await apiFetch(
+      'game',
+      `/admin/listpredictionsnew${query}`,
+      { token },
+    );
+  } catch {
+    throw gameUnreachable();
+  }
+  const body = await readApiJson<Record<string, unknown>>(response);
+  if (
+    body &&
+    typeof body === 'object' &&
+    'noop' in body &&
+    body.noop === true
+  ) {
+    return { match_count: 0, subround_id: null, players: [] };
+  }
+  const rows = Array.isArray(body.players) ? body.players : [];
+  const players: AdminPredictionBoardPlayer[] = [];
+  for (const row of rows) {
+    if (!row || typeof row !== 'object') {
+      continue;
+    }
+    const normalized = normalizeAdminBoardPlayer(row as Record<string, unknown>);
+    if (normalized) {
+      players.push(normalized);
+    }
+  }
+  const subround = normalizeSubround(body.subround);
+  return {
+    match_count: asFiniteNumber(body.match_count) ?? 0,
+    subround_id: subround?.id ?? null,
+    players,
+  };
+}
+
 /**
  * `POST /admin/addprediction` — submit or update Home/Draw/Away on behalf of
  * a rostered player (SS-17). Body uses `auth_id` (UUID string).

@@ -6,9 +6,9 @@ import { ScrubberSlidingText } from '@/features/matches/ScrubberSlidingText';
 import { scrubberChrome } from '@/features/matches/scrubberChrome';
 import type { ScrubDirection } from '@/features/matches/scrubberSlide';
 
-export type UserAdminViewMode = 'invite' | 'roster' | 'balances';
+export type UserAdminViewMode = 'invite' | 'roster' | 'balances' | 'chase';
 
-const VIEWS: UserAdminViewMode[] = ['invite', 'roster', 'balances'];
+const VIEWS: UserAdminViewMode[] = ['invite', 'roster', 'balances', 'chase'];
 
 type Props = {
   mode: UserAdminViewMode;
@@ -22,11 +22,14 @@ function labelFor(mode: UserAdminViewMode): string {
   if (mode === 'roster') {
     return 'Roster';
   }
-  return 'Balances';
+  if (mode === 'balances') {
+    return 'Balances';
+  }
+  return 'Chase';
 }
 
 /**
- * Profile admin scrubber: Invite ↔ Roster ↔ Balances (mini labels + slide centre text).
+ * Profile admin scrubber: Invite ↔ Roster ↔ Balances ↔ Chase (mini labels + slide centre text).
  */
 export function UserAdminViewScrubber({ mode, onChange }: Props) {
   const [direction, setDirection] = useState<ScrubDirection | null>(null);
