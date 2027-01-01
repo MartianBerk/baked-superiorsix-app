@@ -136,7 +136,7 @@ export function buildChaseMessage(opts: {
     `Predictions: ${joinChaseNames(namesYetToPick(opts.yetToPick, opts.matchCount))}`,
     ...owedLines(opts.balances),
     '',
-    'Thanks everyone',
+    'Thanks everyone & good luck',
   ];
   return lines.join('\n');
 }
