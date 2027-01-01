@@ -115,7 +115,48 @@ export function daysUntilKickoffLondon(
 }
 
 /**
- * Weekly group SMS: greeting, days to kickoff, players yet to pick,
+ * Whole hours until kickoff, rounded down. A kickoff that has already
+ * passed is 0, never a negative count.
+ */
+export function hoursUntilKickoff(
+  kickoffIso: string | null,
+  now: Date = new Date(),
+): number | null {
+  if (!kickoffIso) {
+    return null;
+  }
+  const kickoff = new Date(kickoffIso);
+  if (Number.isNaN(kickoff.getTime())) {
+    return null;
+  }
+  return Math.max(0, Math.floor((kickoff.getTime() - now.getTime()) / 3_600_000));
+}
+
+function isKickoffDayLondon(kickoffIso: string, now: Date): boolean {
+  const kickoff = new Date(kickoffIso);
+  if (Number.isNaN(kickoff.getTime())) {
+    return false;
+  }
+  return londonDayKey(kickoff) === londonDayKey(now);
+}
+
+function chaseCountdown(kickoffIso: string | null, now: Date): string | null {
+  const days = daysUntilKickoffLondon(kickoffIso, now);
+  if (days == null || kickoffIso == null) {
+    return null;
+  }
+  if (days > 0) {
+    return `${days} ${days === 1 ? 'day' : 'days'}`;
+  }
+  if (isKickoffDayLondon(kickoffIso, now)) {
+    const hours = hoursUntilKickoff(kickoffIso, now) ?? 0;
+    return `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+  }
+  return '0 days';
+}
+
+/**
+ * Weekly group SMS: greeting, countdown to kickoff, players yet to pick,
  * owed amounts from smallest upward, then a thanks line.
  */
 export function buildChaseMessage(opts: {
@@ -125,12 +166,12 @@ export function buildChaseMessage(opts: {
   firstKickoff: string | null;
   now?: Date;
 }): string {
-  const days = daysUntilKickoffLondon(opts.firstKickoff, opts.now);
-  const dayWord = days === 1 ? 'day' : 'days';
+  const now = opts.now ?? new Date();
+  const countdown = chaseCountdown(opts.firstKickoff, now);
   const greeting =
-    days == null
+    countdown == null
       ? 'Hey Y\u2019all'
-      : `Hey Y\u2019all, ${days} ${dayWord} to go\u2026`;
+      : `Hey Y\u2019all, ${countdown} to go\u2026`;
   const lines = [
     greeting,
     '',
