@@ -30,6 +30,18 @@ function sortedNames(names: string[]): string[] {
     .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 }
 
+/** One name alone; two names with “ & ”; three or more with commas and a final “ & ”. */
+export function joinChaseNames(names: string[]): string {
+  const sorted = sortedNames(names);
+  if (sorted.length <= 1) {
+    return sorted[0] ?? '';
+  }
+  if (sorted.length === 2) {
+    return `${sorted[0]} & ${sorted[1]}`;
+  }
+  return `${sorted.slice(0, -1).join(', ')} & ${sorted[sorted.length - 1]}`;
+}
+
 function namesYetToPick(
   players: ChasePickSource[],
   matchCount: number,
@@ -58,7 +70,7 @@ function owedLines(balances: ChaseBalanceSource[]): string[] {
     .sort((a, b) => a[0] - b[0])
     .map(([pence, names]) => {
       const amount = formatPrizePounds(pence) || `£${pence / 100}`;
-      return `${amount}: ${sortedNames(names).join(', ')}`;
+      return `${amount}: ${joinChaseNames(names)}`;
     });
 }
 
@@ -114,16 +126,17 @@ export function buildChaseMessage(opts: {
   now?: Date;
 }): string {
   const days = daysUntilKickoffLondon(opts.firstKickoff, opts.now);
-  const lines = ['Hey Y\u2019all'];
-  if (days != null) {
-    lines.push(`${days} days to go\u2026`);
-  }
-  lines.push(
+  const greeting =
+    days == null
+      ? 'Hey Y\u2019all'
+      : `Hey Y\u2019all, ${days} days to go\u2026`;
+  const lines = [
+    greeting,
     '',
-    `Predictions: ${namesYetToPick(opts.yetToPick, opts.matchCount).join(', ')}`,
+    `Predictions: ${joinChaseNames(namesYetToPick(opts.yetToPick, opts.matchCount))}`,
     ...owedLines(opts.balances),
     '',
     'Thanks everyone',
-  );
+  ];
   return lines.join('\n');
 }
