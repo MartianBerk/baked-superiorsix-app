@@ -772,6 +772,7 @@ export type AdminPredictionBoardPlayer = {
 export type AdminPredictionBoard = {
   match_count: number;
   subround_id: number | null;
+  min_kickoff: string | null;
   players: AdminPredictionBoardPlayer[];
 };
 
@@ -822,7 +823,7 @@ export async function listAdminPredictionBoard(
     'noop' in body &&
     body.noop === true
   ) {
-    return { match_count: 0, subround_id: null, players: [] };
+    return { match_count: 0, subround_id: null, min_kickoff: null, players: [] };
   }
   const rows = Array.isArray(body.players) ? body.players : [];
   const players: AdminPredictionBoardPlayer[] = [];
@@ -839,6 +840,7 @@ export async function listAdminPredictionBoard(
   return {
     match_count: asFiniteNumber(body.match_count) ?? 0,
     subround_id: subround?.id ?? null,
+    min_kickoff: subround?.min_kickoff ?? null,
     players,
   };
 }

@@ -59,6 +59,7 @@ export function AdminChasePanel() {
         yetToPick: board.players,
         matchCount: board.match_count,
         balances: balances.balances,
+        firstKickoff: board.min_kickoff,
       });
       await Clipboard.setStringAsync(text);
       setMessage(text);
@@ -145,6 +146,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     marginBottom: 12,
+    paddingHorizontal: 48,
   },
   error: {
     color: colors.amber,
@@ -157,8 +159,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     alignItems: 'center',
-    alignSelf: 'flex-start',
-    minWidth: 168,
+    width: '100%',
   },
   buttonDisabled: {
     opacity: 0.6,
@@ -183,7 +184,7 @@ const styles = StyleSheet.create({
   },
   dialog: {
     width: '100%',
-    maxWidth: 360,
+    maxWidth: 440,
     backgroundColor: colors.surface,
     borderRadius: 14,
     borderWidth: StyleSheet.hairlineWidth,

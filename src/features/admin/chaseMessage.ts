@@ -1,5 +1,7 @@
 import { formatPrizePounds } from '@/features/scores/gamedayHeader';
 
+const LONDON_TZ = 'Europe/London';
+
 export type ChaseNameSource = {
   nickname: string | null;
   first_name: string;
@@ -60,20 +62,68 @@ function owedLines(balances: ChaseBalanceSource[]): string[] {
     });
 }
 
+function londonDayKey(value: Date): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: LONDON_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(value);
+}
+
+function utcDayMs(dayKey: string): number | null {
+  const [year, month, day] = dayKey.split('-').map(Number);
+  if (!year || !month || !day) {
+    return null;
+  }
+  return Date.UTC(year, month - 1, day);
+}
+
 /**
- * Weekly group SMS: greeting, players yet to pick, then owed amounts
- * from smallest upward. Amount lines appear only when someone owes that sum.
+ * Whole calendar days until kickoff in Europe/London.
+ * Kickoff today is 0; a past kickoff is also 0.
+ */
+export function daysUntilKickoffLondon(
+  kickoffIso: string | null,
+  now: Date = new Date(),
+): number | null {
+  if (!kickoffIso) {
+    return null;
+  }
+  const kickoff = new Date(kickoffIso);
+  if (Number.isNaN(kickoff.getTime())) {
+    return null;
+  }
+  const kickoffDay = utcDayMs(londonDayKey(kickoff));
+  const today = utcDayMs(londonDayKey(now));
+  if (kickoffDay == null || today == null) {
+    return null;
+  }
+  return Math.max(0, Math.round((kickoffDay - today) / 86_400_000));
+}
+
+/**
+ * Weekly group SMS: greeting, days to kickoff, players yet to pick,
+ * owed amounts from smallest upward, then a thanks line.
  */
 export function buildChaseMessage(opts: {
   yetToPick: ChasePickSource[];
   matchCount: number;
   balances: ChaseBalanceSource[];
+  firstKickoff: string | null;
+  now?: Date;
 }): string {
-  const lines = [
-    'Hey Y\u2019all,',
+  const days = daysUntilKickoffLondon(opts.firstKickoff, opts.now);
+  const lines = ['Hey Y\u2019all'];
+  if (days != null) {
+    lines.push(`${days} days to go\u2026`);
+  }
+  lines.push(
     '',
     `Predictions: ${namesYetToPick(opts.yetToPick, opts.matchCount).join(', ')}`,
     ...owedLines(opts.balances),
-  ];
+    '',
+    'Thanks everyone',
+  );
   return lines.join('\n');
 }
