@@ -126,10 +126,11 @@ export function buildChaseMessage(opts: {
   now?: Date;
 }): string {
   const days = daysUntilKickoffLondon(opts.firstKickoff, opts.now);
+  const dayWord = days === 1 ? 'day' : 'days';
   const greeting =
     days == null
       ? 'Hey Y\u2019all'
-      : `Hey Y\u2019all, ${days} days to go\u2026`;
+      : `Hey Y\u2019all, ${days} ${dayWord} to go\u2026`;
   const lines = [
     greeting,
     '',
