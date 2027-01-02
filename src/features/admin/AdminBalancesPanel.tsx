@@ -46,10 +46,14 @@ function parsePoundsToPence(raw: string): number | null {
     return null;
   }
   const value = Number(trimmed);
-  if (!Number.isFinite(value) || value <= 0) {
+  if (!Number.isFinite(value) || value === 0) {
     return null;
   }
-  return Math.round(value * 100);
+  const pence = Math.round(value * 100);
+  if (pence === 0) {
+    return null;
+  }
+  return pence;
 }
 
 const AMOUNT_STEP_POUNDS = 2;
@@ -60,15 +64,14 @@ function parseAmountPounds(raw: string): number {
     return 0;
   }
   const value = Number(trimmed);
-  if (!Number.isFinite(value) || value < 0) {
+  if (!Number.isFinite(value)) {
     return 0;
   }
   return value;
 }
 
 function formatAmountPounds(pounds: number): string {
-  const clamped = Math.max(0, pounds);
-  return Number.isInteger(clamped) ? String(clamped) : clamped.toFixed(2);
+  return Number.isInteger(pounds) ? String(pounds) : pounds.toFixed(2);
 }
 
 function rowMeta(row: PlayerBalance): string {
@@ -163,7 +166,7 @@ export function AdminBalancesPanel() {
     if (busyId) {
       return;
     }
-    const next = Math.max(0, parseAmountPounds(amountText) + deltaPounds);
+    const next = parseAmountPounds(amountText) + deltaPounds;
     setAmountText(formatAmountPounds(next));
     setError(null);
   };
@@ -174,7 +177,7 @@ export function AdminBalancesPanel() {
     }
     const amountPence = parsePoundsToPence(amountText);
     if (amountPence == null) {
-      setError('Enter a payment amount greater than zero.');
+      setError('Enter a non-zero payment amount.');
       return;
     }
     setBusyId(row.auth_id);
@@ -281,15 +284,14 @@ export function AdminBalancesPanel() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`Decrease payment amount for ${playerLabel(payingRow)}`}
-                  disabled={busyId != null || parseAmountPounds(amountText) <= 0}
+                  disabled={busyId != null}
                   onPress={() => {
                     stepAmount(-AMOUNT_STEP_POUNDS);
                   }}
                   style={({ pressed }) => [
                     styles.stepButton,
                     pressed && styles.pressed,
-                    (busyId != null || parseAmountPounds(amountText) <= 0) &&
-                      styles.buttonDisabled,
+                    busyId != null && styles.buttonDisabled,
                   ]}
                 >
                   <Text style={styles.stepButtonText}>−</Text>
