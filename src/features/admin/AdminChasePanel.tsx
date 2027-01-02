@@ -132,10 +132,6 @@ export function AdminChasePanel() {
               style={styles.backdrop}
             />
             <View style={styles.dialog}>
-              <Text style={styles.message} selectable>
-                {message}
-              </Text>
-              {copyError ? <Text style={styles.error}>{copyError}</Text> : null}
               <View style={styles.actions}>
                 <Pressable
                   accessibilityRole="button"
@@ -148,7 +144,7 @@ export function AdminChasePanel() {
                     pressed && styles.pressed,
                   ]}
                 >
-                  <OverlayActionIcon name="copy" />
+                  <OverlayActionIcon name="copy" size={11} />
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
@@ -159,9 +155,13 @@ export function AdminChasePanel() {
                     pressed && styles.pressed,
                   ]}
                 >
-                  <OverlayActionIcon name="close" />
+                  <OverlayActionIcon name="close" size={11} />
                 </Pressable>
               </View>
+              <Text style={styles.message} selectable>
+                {message}
+              </Text>
+              {copyError ? <Text style={styles.error}>{copyError}</Text> : null}
             </View>
           </View>
         ) : null}
@@ -235,13 +235,13 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    gap: 8,
+    gap: 4,
   },
   iconButton: {
     backgroundColor: colors.fab,
-    borderRadius: 10,
-    width: 40,
-    height: 40,
+    borderRadius: 5,
+    width: 20,
+    height: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
