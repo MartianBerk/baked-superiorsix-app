@@ -2244,7 +2244,7 @@ export async function listBalances(token: string): Promise<RoundBalances> {
   };
 }
 
-/** Admin `POST /admin/setbalancepaid` — record a payment in pence. Negative deducts from the bank. */
+/** Admin `POST /admin/setbalancepaid` — record a payment in pence. Negative deducts and can restore debt. */
 export async function setBalancePaid(
   token: string,
   authId: string,
