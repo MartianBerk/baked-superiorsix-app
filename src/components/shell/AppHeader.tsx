@@ -1,5 +1,5 @@
 import { usePathname } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth';
@@ -16,6 +16,7 @@ import { useLeadersTabMode } from '@/features/leaders/LeadersTabModeContext';
 import { useScoresTabMode } from '@/features/scores/ScoresTabModeContext';
 import { colors } from '@/theme';
 
+import { PotBanner } from './PotBanner';
 import { PotRollAmount } from './PotRollAmount';
 import { WeekRollLabel } from './WeekRollLabel';
 import {
@@ -168,10 +169,7 @@ export function AppHeader({
   const showPotBanner =
     isAuthenticated && !hidePotBanner && bannerLine != null;
   // Perfect → amber; picking split / owe → primary white. No accentBright fill.
-  const potBannerTone =
-    !oweBanner.showOwe && perfectLine != null
-      ? styles.potBannerTextPerfect
-      : styles.potBannerTextSplit;
+  const potBannerPerfect = !oweBanner.showOwe && perfectLine != null;
   const festive = isDecemberFestive();
 
   return (
@@ -233,15 +231,7 @@ export function AppHeader({
         </View>
 
         {showPotBanner && bannerLine ? (
-          <View
-            style={styles.potBanner}
-            accessibilityRole="summary"
-            accessibilityLabel={bannerLine}
-          >
-            <Text style={[styles.potBannerText, potBannerTone]}>
-              {bannerLine}
-            </Text>
-          </View>
+          <PotBanner line={bannerLine} perfect={potBannerPerfect} />
         ) : null}
 
         {hideStatusStrip || status == null ? null : (
@@ -282,28 +272,6 @@ const styles = StyleSheet.create({
     // Room for the 320°-seated hat tip above the 54px logo.
     paddingTop: 28,
     minHeight: 104,
-  },
-  potBanner: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
-  },
-  potBannerText: {
-    fontSize: 14,
-    fontWeight: '800',
-    letterSpacing: 0.3,
-    textAlign: 'center',
-  },
-  /** Live/finished perfect X/X — always amber. */
-  potBannerTextPerfect: {
-    color: colors.amber,
-  },
-  /** Picking split-pot — primary white (same as header values). */
-  potBannerTextSplit: {
-    color: colors.text,
   },
   side: {
     flex: 1,

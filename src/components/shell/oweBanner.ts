@@ -1,7 +1,9 @@
 import { formatPrizePounds } from '@/features/scores/gamedayHeader';
 
 const WINDOW_MS = 24 * 60 * 60 * 1000;
-export const OWE_BANNER_CYCLE_MS = 30_000;
+export const OWE_BANNER_CYCLE_MS = 15_000;
+/** How often the logged-in player's own balance is reloaded. */
+export const OWE_BALANCE_POLL_MS = 30_000;
 
 /** True from 24 hours before first kickoff, including after kickoff. */
 export function oweBannerWindowOpen(

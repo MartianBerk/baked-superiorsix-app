@@ -5,6 +5,7 @@ import { useAuth } from '@/auth';
 
 import {
   formatOweBannerLine,
+  OWE_BALANCE_POLL_MS,
   OWE_BANNER_CYCLE_MS,
   oweBannerEligible,
 } from './oweBanner';
@@ -18,7 +19,7 @@ type OweBannerState = {
  * Logged-in player owe notice for the pot banner.
  * Current-week-only debt shows from 24 hours before kickoff, and after
  * kickoff while still unpaid. Rolled-over debt still shows more than
- * 24 hours before kickoff. Cycles with the pot notice every 30s when
+ * 24 hours before kickoff. Cycles with the pot notice every 15s when
  * both messages exist.
  */
 export function useOweBanner(potLine: string | null): OweBannerState {
@@ -62,7 +63,7 @@ export function useOweBanner(potLine: string | null): OweBannerState {
     void load();
     const poll = setInterval(() => {
       void load();
-    }, OWE_BANNER_CYCLE_MS);
+    }, OWE_BALANCE_POLL_MS);
     return () => {
       cancelled = true;
       clearInterval(poll);
