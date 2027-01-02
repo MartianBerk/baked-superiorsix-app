@@ -132,35 +132,37 @@ export function AdminChasePanel() {
               style={styles.backdrop}
             />
             <View style={styles.dialog}>
-              <View style={styles.actions}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Copy chase message"
-                  onPress={() => {
-                    void copy();
-                  }}
-                  style={({ pressed }) => [
-                    styles.iconButton,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <OverlayActionIcon name="copy" size={11} />
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Close chase message"
-                  onPress={closeOverlay}
-                  style={({ pressed }) => [
-                    styles.iconButton,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <OverlayActionIcon name="close" size={11} />
-                </Pressable>
+              <View style={styles.messageWrap}>
+                <Text style={styles.message} selectable>
+                  {message}
+                </Text>
+                <View style={styles.actions}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Copy chase message"
+                    onPress={() => {
+                      void copy();
+                    }}
+                    style={({ pressed }) => [
+                      styles.iconButton,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <OverlayActionIcon name="copy" size={11} />
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Close chase message"
+                    onPress={closeOverlay}
+                    style={({ pressed }) => [
+                      styles.iconButton,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <OverlayActionIcon name="close" size={11} />
+                  </Pressable>
+                </View>
               </View>
-              <Text style={styles.message} selectable>
-                {message}
-              </Text>
               {copyError ? <Text style={styles.error}>{copyError}</Text> : null}
             </View>
           </View>
@@ -227,15 +229,21 @@ const styles = StyleSheet.create({
     gap: 12,
     zIndex: 1,
   },
+  messageWrap: {
+    position: 'relative',
+  },
   message: {
     color: colors.text,
     fontSize: 14,
     lineHeight: 20,
   },
   actions: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
     flexDirection: 'row',
-    justifyContent: 'flex-end',
     gap: 4,
+    zIndex: 1,
   },
   iconButton: {
     backgroundColor: colors.fab,
