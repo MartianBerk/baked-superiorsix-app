@@ -148,7 +148,7 @@ export function AdminChasePanel() {
                       pressed && styles.pressed,
                     ]}
                   >
-                    <OverlayActionIcon name="copy" size={11} />
+                    <OverlayActionIcon name="copy" size={17} />
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
@@ -159,7 +159,7 @@ export function AdminChasePanel() {
                       pressed && styles.pressed,
                     ]}
                   >
-                    <OverlayActionIcon name="close" size={11} />
+                    <OverlayActionIcon name="close" size={17} />
                   </Pressable>
                 </View>
               </View>
@@ -247,9 +247,9 @@ const styles = StyleSheet.create({
   },
   iconButton: {
     backgroundColor: colors.fab,
-    borderRadius: 5,
-    width: 20,
-    height: 20,
+    borderRadius: 8,
+    width: 30,
+    height: 30,
     alignItems: 'center',
     justifyContent: 'center',
   },
