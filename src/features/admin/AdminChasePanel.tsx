@@ -7,8 +7,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import * as Clipboard from 'expo-clipboard';
-
 import {
   ApiError,
   listAdminPredictionBoard,
@@ -16,6 +14,8 @@ import {
   listBalances,
 } from '@/api';
 import { useAuth } from '@/auth';
+import { OverlayActionIcon } from '@/components/icons/OverlayActionIcon';
+import { copyText } from '@/platform/clipboard';
 import { colors } from '@/theme';
 
 import { buildChaseMessage } from './chaseMessage';
@@ -35,14 +35,20 @@ async function loadChaseSlate(token: string) {
 }
 
 /**
- * Admin users Chase: generate the weekly group SMS, copy it, and show it
- * in a temporary overlay.
+ * Admin users Chase: generate the weekly group SMS and show it
+ * in a temporary overlay. Copy is a separate user action.
  */
 export function AdminChasePanel() {
   const { token } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
+
+  const closeOverlay = () => {
+    setMessage(null);
+    setCopyError(null);
+  };
 
   const generate = async () => {
     if (!token || busy) {
@@ -61,7 +67,7 @@ export function AdminChasePanel() {
         balances: balances.balances,
         firstKickoff: board.min_kickoff,
       });
-      await Clipboard.setStringAsync(text);
+      setCopyError(null);
       setMessage(text);
     } catch (err) {
       setError(
@@ -71,6 +77,18 @@ export function AdminChasePanel() {
       );
     } finally {
       setBusy(false);
+    }
+  };
+
+  const copy = async () => {
+    if (!message) {
+      return;
+    }
+    try {
+      await copyText(message);
+      closeOverlay();
+    } catch {
+      setCopyError('Could not copy the chase message.');
     }
   };
 
@@ -103,32 +121,47 @@ export function AdminChasePanel() {
         visible={message != null}
         transparent
         animationType="fade"
-        onRequestClose={() => setMessage(null)}
+        onRequestClose={closeOverlay}
       >
         {message != null ? (
           <View style={styles.modalRoot} accessibilityViewIsModal>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Dismiss chase message"
-              onPress={() => setMessage(null)}
+              onPress={closeOverlay}
               style={styles.backdrop}
             />
             <View style={styles.dialog}>
-              <Text style={styles.dialogTitle}>Copied to clipboard</Text>
               <Text style={styles.message} selectable>
                 {message}
               </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Close chase message"
-                onPress={() => setMessage(null)}
-                style={({ pressed }) => [
-                  styles.button,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Text style={styles.buttonText}>Close</Text>
-              </Pressable>
+              {copyError ? <Text style={styles.error}>{copyError}</Text> : null}
+              <View style={styles.actions}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Copy chase message"
+                  onPress={() => {
+                    void copy();
+                  }}
+                  style={({ pressed }) => [
+                    styles.iconButton,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <OverlayActionIcon name="copy" />
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Close chase message"
+                  onPress={closeOverlay}
+                  style={({ pressed }) => [
+                    styles.iconButton,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <OverlayActionIcon name="close" />
+                </Pressable>
+              </View>
             </View>
           </View>
         ) : null}
@@ -194,15 +227,22 @@ const styles = StyleSheet.create({
     gap: 12,
     zIndex: 1,
   },
-  dialogTitle: {
-    color: colors.text,
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: 0.2,
-  },
   message: {
     color: colors.text,
     fontSize: 14,
     lineHeight: 20,
+  },
+  actions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 8,
+  },
+  iconButton: {
+    backgroundColor: colors.fab,
+    borderRadius: 10,
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
